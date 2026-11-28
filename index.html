@@ -1,0 +1,1254 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Scripts">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f6f5f1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141416" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>Scripts</title>
+<style>
+:root{
+  --bg:#f6f5f1; --panel:#ffffff; --fg:#1c1c1e; --muted:#6b6b70; --line:#e2e0d9;
+  --accent:#4338ca; --accent-fg:#ffffff; --accent-soft:#e7e5fb;
+  --open-bg:#ececec; --open-fg:#4a4a4f;
+  --busy-bg:#fdf0cf; --busy-fg:#7a5200;
+  --done-bg:#d9f2e0; --done-fg:#14602b;
+  --new-bg:#c3e8a2; --new-fg:#24500b;
+  --warn-bg:#fff1d6; --warn-fg:#6e4300; --danger:#b3261e; --danger-bg:#fde7e5;
+  --save:#2f9e57; --save-fg:#ffffff;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#141416; --panel:#1d1d20; --fg:#f2f2f4; --muted:#9a9aa2; --line:#2e2e33;
+    --accent:#8b86ff; --accent-fg:#14141a; --accent-soft:#2a2850;
+    --open-bg:#2c2c31; --open-fg:#c9c9cf;
+    --busy-bg:#47370f; --busy-fg:#f3cf7a;
+    --done-bg:#16391f; --done-fg:#8fdca4;
+    --new-bg:#2f5a1c; --new-fg:#c6f0a3;
+    --warn-bg:#47340f; --warn-fg:#f3cf7a; --danger:#ff8a80; --danger-bg:#4a1f1b;
+    --save:#3fb86a; --save-fg:#0c1f13;
+  }
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{color-scheme:light dark;-webkit-text-size-adjust:100%}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--fg);font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif;overscroll-behavior:none}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{margin:0}
+h3{font-size:17px;margin-bottom:6px}
+.muted{color:var(--muted)}
+
+/* ---------- indeling: menu links, inhoud rechts ---------- */
+#app{display:grid;grid-template-columns:clamp(210px,25vw,260px) 1fr;height:100vh;height:100dvh}
+#side{display:flex;flex-direction:column;background:var(--panel);border-right:1px solid var(--line);overflow-y:auto;-webkit-overflow-scrolling:touch;
+  padding:calc(16px + env(safe-area-inset-top)) 12px calc(14px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left))}
+.side-title{font-weight:700;font-size:19px;padding:6px 12px 16px;overflow-wrap:anywhere;letter-spacing:-.01em}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav-btn{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:0 12px;border:0;border-radius:12px;background:transparent;text-align:left;font-size:16px}
+.nav-btn:active{opacity:.6}
+.nav-btn[aria-current="page"]{background:var(--accent-soft);color:var(--accent);font-weight:650}
+.side-foot{margin-top:auto;padding-top:14px}
+.backup-line{font-size:12.5px;color:var(--muted);padding:0 12px 8px}
+.backup-line.overdue{color:var(--warn-fg);font-weight:650}
+#settingsBtn{border:1px solid var(--line)}
+
+#main{overflow-y:auto;-webkit-overflow-scrolling:touch;min-width:0;
+  padding:calc(20px + env(safe-area-inset-top)) calc(24px + env(safe-area-inset-right)) calc(48px + env(safe-area-inset-bottom)) 24px}
+.view{max-width:920px}
+.page-title{font-size:30px;letter-spacing:-.02em;margin:0 0 14px}
+.title-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.title-row .page-title{margin:0}
+.sec-title{font-size:20px;margin:24px 0 10px}
+.stack{display:flex;flex-direction:column;gap:12px}
+.hint{color:var(--muted);font-size:14.5px;margin:6px 0}
+.msg{min-height:20px;margin:0;font-size:14.5px;color:var(--muted)}
+.msg.error{color:var(--danger);font-weight:600}
+.msg.ok{color:var(--done-fg);font-weight:600}
+
+/* ---------- knoppen en velden ---------- */
+.btn{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--panel);display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+.btn.primary{background:var(--accent);color:var(--accent-fg);border-color:transparent;font-weight:600}
+.btn.save{background:var(--save);color:var(--save-fg);border-color:transparent;font-weight:700;min-width:150px;border-radius:999px}
+.btn.danger{color:var(--danger)}
+.btn.small{min-height:36px;padding:0 12px;font-size:15px}
+.btn.wide{width:100%;justify-content:space-between;min-height:50px;font-weight:600;border-radius:999px}
+.btn:disabled{opacity:.45}
+.btn:active,.icon-btn:active{opacity:.6}
+.icon-btn{width:44px;height:44px;border-radius:12px;border:1px solid transparent;background:transparent;font-size:20px;display:inline-flex;align-items:center;justify-content:center;padding:0}
+.inp{width:100%;min-height:48px;border-radius:14px;border:1px solid var(--line);background:var(--panel);padding:0 14px}
+.sel-wrap{position:relative}
+.sel-wrap::after{content:"▾";position:absolute;right:16px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--muted)}
+.select{width:100%;min-height:50px;border-radius:999px;border:1px solid var(--line);background:var(--panel);padding:0 40px 0 18px;-webkit-appearance:none;appearance:none;font-weight:600}
+.select:disabled{opacity:.5}
+.field-label{display:block;font-size:13px;color:var(--muted);margin:0 0 4px 4px}
+.row2{display:grid;grid-template-columns:110px 1fr;gap:12px}
+
+/* statusknop als uitklapmenu */
+.pill-wrap{position:relative;display:inline-flex;border-radius:999px;flex:none}
+.pill-wrap::after{content:"▾";position:absolute;right:12px;top:50%;transform:translateY(-50%);pointer-events:none;font-size:12px}
+.pill-wrap.open{background:var(--open-bg);color:var(--open-fg)}
+.pill-wrap.bezig{background:var(--busy-bg);color:var(--busy-fg)}
+.pill-wrap.compleet{background:var(--done-bg);color:var(--done-fg)}
+.pill-wrap.pending{background:var(--accent-soft);color:var(--accent)}
+.pill-sel{-webkit-appearance:none;appearance:none;background:transparent;color:inherit;border:0;border-radius:999px;padding:0 32px 0 16px;min-height:38px;font-weight:650;font-size:14px;min-width:150px}
+.pill-static{display:inline-flex;align-items:center;border-radius:999px;padding:0 14px;min-height:30px;font-weight:650;font-size:13px}
+.pill-static.open{background:var(--open-bg);color:var(--open-fg)}
+.pill-static.bezig{background:var(--busy-bg);color:var(--busy-fg)}
+.pill-static.compleet{background:var(--done-bg);color:var(--done-fg)}
+.badge-new{background:var(--new-bg);color:var(--new-fg);border-radius:999px;padding:0 12px;font-size:13px;font-weight:700;line-height:28px;flex:none}
+.badge-rev{color:var(--done-fg);font-weight:650}
+.rev{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:0 12px;border:1px solid var(--line);border-radius:999px;font-size:14px;flex:none}
+.rev input{width:18px;height:18px;margin:0}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px}
+
+/* ---------- Home ---------- */
+.home-head{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 16px;margin-bottom:6px}
+.home-head .page-title{margin:0}
+.welcome{color:var(--muted);font-size:17px}
+.cont{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:6px 14px 6px 6px;border:1px solid var(--line);border-radius:16px;background:var(--panel);margin-bottom:10px}
+.cont-main{flex:1 1 220px;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:left;border:0;background:transparent;padding:8px 10px;min-height:56px;justify-content:center}
+.tbl-wrap{overflow-x:auto}
+.tbl{width:100%;border-collapse:collapse;font-size:15px}
+.tbl th{text-align:left;color:var(--muted);font-weight:600;font-size:13px;padding:6px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tbl tr:last-child td{border-bottom:0}
+.tbl .num{text-align:right;font-variant-numeric:tabular-nums}
+.tbl th.num{text-align:right}
+
+/* ---------- Scripts ---------- */
+.searchbar{width:100%;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);padding:0 12px;margin-bottom:10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.chip{min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-size:14px}
+.chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg);border-color:transparent;font-weight:650}
+.chip .n{opacity:.7;margin-left:4px}
+.series{background:var(--panel);border:1px solid var(--line);border-radius:18px;margin-bottom:14px;overflow:hidden}
+.series-head{display:flex;align-items:center;gap:2px;padding:2px 4px 0 4px}
+.series-toggle{flex:1;min-width:0;display:flex;align-items:center;gap:8px;min-height:50px;padding:0 10px;border:0;background:transparent;text-align:left}
+.series-name{font-weight:680;font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chev{width:14px;color:var(--muted);flex:none}
+.series-count{color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums;padding:0 4px}
+.bar{height:4px;background:var(--open-bg);margin:0 14px 6px}
+.bar>div{height:100%;background:var(--done-fg);border-radius:2px;transition:width .2s}
+@media (prefers-color-scheme: dark){.bar>div{background:#4cc26e}}
+.srows{list-style:none;margin:0;padding:0}
+.srow{display:flex;align-items:center;gap:10px;padding:6px 14px 6px 4px;border-top:1px solid var(--line);flex-wrap:wrap}
+.srow-main{flex:1 1 200px;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:left;border:0;background:transparent;padding:8px 10px;min-height:54px;justify-content:center}
+.srow-title{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.srow-meta{font-size:13px;color:var(--muted)}
+.none{color:var(--muted);text-align:center;padding:22px 8px;margin:0}
+
+/* ---------- Make / Present ---------- */
+.mk-text{width:100%;min-height:300px;height:44vh;resize:vertical;border:1px solid var(--line);border-radius:20px;background:var(--panel);padding:16px;font-size:18px;line-height:1.6;outline:none}
+.mk-text:focus,.inp:focus{border-color:var(--accent)}
+.actions{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.actions .left,.actions .right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.stat-line{color:var(--muted);font-size:14px;margin:0}
+.meta-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:var(--muted);font-size:14.5px}
+.script-box{white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;-webkit-overflow-scrolling:touch;min-height:260px;max-height:58vh;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px 22px;line-height:1.65}
+.size-ctl{display:inline-flex;gap:6px;margin-left:auto}
+
+/* ---------- Statistieken ---------- */
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{display:flex;flex-direction:column;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:16px 18px}
+.tile-label{font-weight:650;color:var(--muted);font-size:15px}
+.tile-inp{width:100%;border:0;background:transparent;outline:none;font-size:34px;font-weight:700;letter-spacing:-.02em;padding:0;min-height:48px;font-variant-numeric:tabular-nums}
+.tile:focus-within{border-color:var(--accent)}
+.banner{border-radius:12px;padding:10px 12px;margin-bottom:14px;font-size:15px;background:var(--warn-bg);color:var(--warn-fg)}
+.banner.danger{background:var(--danger-bg);color:var(--danger)}
+.banner .b-actions{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+
+/* ---------- smalle schermen: menu bovenaan ---------- */
+@media (max-width:700px){
+  #app{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+  #side{flex-direction:row;align-items:center;gap:4px;border-right:0;border-bottom:1px solid var(--line);overflow-x:auto;overflow-y:hidden;padding:calc(8px + env(safe-area-inset-top)) 8px 8px 8px}
+  .side-title,.backup-line{display:none}
+  .nav{flex-direction:row;gap:2px}
+  .nav-btn{white-space:nowrap;min-height:44px;width:auto}
+  .side-foot{margin:0 0 0 auto;padding:0}
+  #settingsBtn{border:0}
+  #main{padding:16px 16px calc(40px + env(safe-area-inset-bottom)) 16px}
+  .tiles{grid-template-columns:1fr}
+  .row2{grid-template-columns:90px 1fr}
+}
+
+/* ---------- venster, instellingen ---------- */
+#modalRoot{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:100;padding:16px}
+.modal-card{background:var(--panel);border-radius:18px;padding:18px;width:min(420px,100%);box-shadow:0 10px 40px rgba(0,0,0,.3)}
+.modal-card p{margin:0 0 12px;color:var(--muted)}
+.field{width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 12px;margin-bottom:12px}
+.modal-actions{display:flex;flex-direction:column;gap:8px}
+#settings{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:60;display:flex;align-items:flex-end;justify-content:center}
+.sheet-card{background:var(--bg);width:min(640px,100%);max-height:92vh;max-height:92dvh;border-radius:20px 20px 0 0;display:flex;flex-direction:column}
+@media (min-width:700px){#settings{align-items:center}.sheet-card{border-radius:20px}}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--line)}
+.sheet-head h2{font-size:20px}
+.sheet-body{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px 18px calc(24px + env(safe-area-inset-bottom))}
+.sec{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:14px}
+.sec h3{margin-bottom:10px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;flex-wrap:wrap}
+.row input[type=number]{width:90px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 10px;text-align:right}
+.row input[type=checkbox]{width:26px;height:26px}
+.row input[type=text],.row select{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 10px;max-width:100%}
+.row input.grow{flex:1 1 200px;min-width:0}
+.secret{-webkit-text-security:disc}
+.steps{margin:8px 0 0}
+.steps summary{cursor:pointer;font-weight:650;min-height:44px;display:flex;align-items:center;color:var(--accent)}
+.steps ol{margin:6px 0 10px;padding-left:22px;display:flex;flex-direction:column;gap:10px;font-size:15px}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<div id="app">
+  <nav id="side" aria-label="Menu">
+    <div id="sideTitle" class="side-title"></div>
+    <div id="nav" class="nav"></div>
+    <div class="side-foot">
+      <div id="backupLine" class="backup-line"></div>
+      <button id="settingsBtn" class="nav-btn"><span aria-hidden="true">⚙︎</span><span>Instellingen</span></button>
+    </div>
+  </nav>
+  <main id="main">
+    <div id="banners"></div>
+    <div id="view"></div>
+  </main>
+</div>
+
+<div id="settings" hidden>
+  <div class="sheet-card" role="dialog" aria-modal="true" aria-label="Instellingen">
+    <div class="sheet-head"><h2>Instellingen</h2><button id="btnCloseSettings" class="btn primary">Klaar</button></div>
+    <div class="sheet-body">
+      <section class="sec">
+        <h3>Algemeen</h3>
+        <div class="row"><label for="setMenuName">Naam bovenaan het menu</label><input id="setMenuName" type="text" class="grow" maxlength="60" placeholder="Scripts" autocomplete="off"></div>
+        <div class="row"><label for="setUserName">Jouw naam (voor Welcome)</label><input id="setUserName" type="text" class="grow" maxlength="60" autocomplete="off"></div>
+        <div class="row"><label for="setNew">“Nieuw”-badge blijft staan voor</label><span><input id="setNew" type="number" inputmode="numeric" min="0" max="365"> dagen</span></div>
+        <p class="hint">Telt vanaf het aanmaken van het script. Zet je dit op 0, dan verschijnt de badge niet.</p>
+        <div class="row"><label for="setReviewed">Reviewd-vakje tonen</label><input id="setReviewed" type="checkbox"></div>
+        <p class="hint">Verbergen wist niets: de vinkjes blijven bewaard en komen terug als je het weer aanzet.</p>
+      </section>
+
+      <section class="sec">
+        <h3>Lengte van een script</h3>
+        <div class="row"><label for="setWpm">Woorden per minuut</label><input id="setWpm" type="number" inputmode="numeric" min="60" max="300"></div>
+        <p class="hint">De lengte wordt berekend uit het aantal woorden. Kalibreren: kies een script dat je al hebt ingesproken en vul de echte duur in.</p>
+        <div class="row"><select id="calScript" aria-label="Script om mee te kalibreren"></select></div>
+        <div class="row"><input id="calTime" type="text" inputmode="numeric" placeholder="Echte duur, bijv. 4:30" aria-label="Echte duur"><button id="calBtn" class="btn">Bereken</button></div>
+        <p id="calResult" class="hint"></p>
+      </section>
+
+      <section class="sec">
+        <h3>YouTube</h3>
+        <p class="hint">Voor “Sync met YouTube” bij Insert statistics. Je sleutel blijft op dit apparaat en komt niet in back-ups.</p>
+        <div class="row"><label for="setYtChannel">Kanaal</label><input id="setYtChannel" type="text" class="grow" placeholder="@jouwkanaal" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
+        <div class="row"><label for="setYtKey">API-sleutel</label><input id="setYtKey" type="text" class="grow secret" placeholder="Plak hier je sleutel" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
+        <details class="steps" id="ytSteps">
+          <summary>Hoe stel ik dit in? (eenmalig, ongeveer 10 minuten)</summary>
+          <ol>
+            <li><strong>Project maken.</strong> Ga naar <strong>console.cloud.google.com</strong> en log in met je Google-account. Tik bovenaan op de projectkeuze, dan op <em>New project</em> (Nieuw project), geef het een naam zoals “Scripts” en tik op <em>Create</em>.</li>
+            <li><strong>YouTube aanzetten.</strong> Open het menu, ga naar <em>APIs &amp; Services</em>, dan <em>Library</em>. Zoek “YouTube Data API v3”, open hem en tik op <em>Enable</em>.</li>
+            <li><strong>Sleutel maken.</strong> Ga naar <em>APIs &amp; Services</em>, dan <em>Credentials</em>. Tik op <em>Create credentials</em>, dan <em>API key</em>. Kopieer de sleutel.</li>
+            <li><strong>Sleutel beveiligen.</strong> Open de nieuwe sleutel. Kies bij <em>Application restrictions</em> “Websites” en voeg dit adres toe: <strong id="originHint"></strong>. Kies bij <em>API restrictions</em> “Restrict key” en vink alleen “YouTube Data API v3” aan. Tik op <em>Save</em>. Het kan een paar minuten duren voordat dit werkt.</li>
+            <li><strong>Hier invullen.</strong> Plak de sleutel hierboven bij API-sleutel. Vul bij Kanaal je naam in zoals die op YouTube staat, met een @ ervoor (bijvoorbeeld @jouwkanaal).</li>
+            <li><strong>Syncen.</strong> Ga naar Insert statistics, kies de serie en de aflevering, plak de YouTube-link van die video en tik op Sync met YouTube. Controleer de cijfers en tik op Opslaan.</li>
+          </ol>
+          <p class="hint">Goed om te weten: YouTube rondt het aantal abonnees af (bijvoorbeeld 12.300 in plaats van 12.347), en je kanaal mag de abonnees niet verbergen. Het gratis gebruik is ruim genoeg: een sync kost twee van de 10.000 dagelijkse punten. Je sleutel blijft op dit apparaat en komt niet in back-ups.</p>
+        </details>
+      </section>
+
+      <section class="sec">
+        <h3>Back-up</h3>
+        <p id="backupInfo" class="hint"></p>
+        <div class="row"><label for="setBackupDays">Herinner me na</label><span><input id="setBackupDays" type="number" inputmode="numeric" min="1" max="90"> dagen</span></div>
+        <p class="hint">Een back-up is één zipbestand met mappen per serie en een tekstbestand per script, plus een bestand waarmee je alles kunt terugzetten. Kies bij het delen “Bewaar in Bestanden”.</p>
+        <div class="btn-row">
+          <button id="btnBackup" class="btn primary">Back-up maken</button>
+          <button id="btnRestore" class="btn">Terugzetten…</button>
+          <button id="btnUndoRestore" class="btn" hidden>Laatste terugzetting ongedaan maken</button>
+        </div>
+        <input id="fileRestore" type="file" accept=".zip,.json,application/zip,application/json" hidden>
+      </section>
+
+      <section class="sec">
+        <h3>Opslag en app</h3>
+        <p id="storageInfo" class="hint"></p>
+        <p id="versionInfo" class="hint"></p>
+        <button id="btnRefreshApp" class="btn">App vernieuwen</button>
+        <p class="hint" style="margin-top:10px">Haalt de nieuwste versie van de app op. Je scripts blijven gewoon staan.</p>
+      </section>
+    </div>
+  </div>
+</div>
+
+<div id="modalRoot" hidden></div>
+
+<script>
+'use strict';
+const APP_VERSION = '2.1';
+const STATUS = { open: 'Niet behandeld', bezig: 'Bezig', compleet: 'Compleet' };
+const STATUS_ORDER = ['open', 'bezig', 'compleet'];
+const DAY = 864e5;
+const DEFAULTS = { newDays: 7, wpm: 140, showReviewed: false, backupDays: 7, menuName: '', userName: '', ytKey: '', ytChannel: '', presentSize: 24 };
+const LS_KEY = 'scripts-data';
+const NAV = [['home', 'Home'], ['scripts', 'Scripts'], ['make', 'Make scripts'], ['present', 'Present scripts'], ['stats', 'Insert statistics']];
+const $ = s => document.querySelector(s);
+
+let data = null;
+let ui = {
+  view: 'home', filter: 'all', q: '',
+  sel: { seriesId: '', scriptId: '', creating: false },
+  mkNum: '', mkTitle: '', mkText: '',
+  stViews: '', stSubs: '', stAll: false,
+  pres: { id: '', status: '', reviewed: null }
+};
+let storageOk = true, updateReady = false;
+let saveTimer = null, dirty = false;
+let chipsEl = null, listEl = null;
+
+const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const standalone = !!navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+
+/* ---------- kleine helpers ---------- */
+function h(tag, props, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (v == null || v === false) continue;
+    if (k === 'class') el.className = v;
+    else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v === true ? '' : String(v));
+  }
+  for (const kid of kids.flat(Infinity)) {
+    if (kid == null || kid === false) continue;
+    el.append(kid instanceof Node ? kid : String(kid));
+  }
+  return el;
+}
+function uid() { return (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2, 10); }
+function clampInt(v, min, max, def) { const n = Math.round(Number(v)); return isFinite(n) ? Math.min(max, Math.max(min, n)) : def; }
+function countWords(t) { const m = (t || '').match(/\S+/g); return m ? m.length : 0; }
+function fmtDuration(words) {
+  const sec = Math.round(words / data.settings.wpm * 60);
+  if (sec < 60) return sec + ' sec';
+  return Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0') + ' min';
+}
+function ymd(d = new Date()) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function fmtNum(n) { return n == null ? '–' : Number(n).toLocaleString('nl-NL'); }
+function fmtDate(ts) { return new Date(ts).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short', year: 'numeric' }); }
+function ago(ts) {
+  const m = Math.floor((Date.now() - ts) / 6e4);
+  if (m < 1) return 'zojuist';
+  if (m < 60) return m + ' min geleden';
+  const hr = Math.floor(m / 60);
+  if (hr < 24) return hr + ' uur geleden';
+  const d = Math.floor(hr / 24);
+  return d === 1 ? 'gisteren' : d + ' dagen geleden';
+}
+function isNew(x) { return data.settings.newDays > 0 && (Date.now() - x.created) < data.settings.newDays * DAY; }
+function getScript(id) { return data.scripts.find(x => x.id === id); }
+function seriesOf(id) { return data.series.find(s => s.id === id); }
+function scriptName(x) { return (x.title || '').trim() || 'Video ' + x.episode; }
+function episodesOf(sid) { return data.scripts.filter(x => x.seriesId === sid).sort((a, b) => a.episode - b.episode); }
+function nextEpisode(sid) { return episodesOf(sid).reduce((m, x) => Math.max(m, x.episode), 0) + 1; }
+function selScript() { const x = getScript(ui.sel.scriptId); return x && x.seriesId === ui.sel.seriesId ? x : null; }
+
+/* ---------- opslag (IndexedDB + noodkopie in localStorage) ---------- */
+let dbp = null;
+function idb() {
+  if (!dbp) dbp = new Promise((res, rej) => {
+    const r = indexedDB.open('scripts-app', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('kv');
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+    r.onblocked = () => rej(new Error('blocked'));
+  });
+  return dbp;
+}
+async function idbGet(k) {
+  const db = await idb();
+  return new Promise((res, rej) => { const t = db.transaction('kv', 'readonly').objectStore('kv').get(k); t.onsuccess = () => res(t.result); t.onerror = () => rej(t.error); });
+}
+async function idbSet(k, v) {
+  const db = await idb();
+  return new Promise((res, rej) => {
+    const tx = db.transaction('kv', 'readwrite');
+    tx.objectStore('kv').put(v, k);
+    tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); tx.onabort = () => rej(tx.error);
+  });
+}
+
+function str(v, n) { return String(v == null ? '' : v).slice(0, n); }
+function numOrNull(v) {
+  if (v == null || v === '') return null;
+  const n = Number(v);
+  return isFinite(n) ? Math.max(0, Math.round(n)) : null;
+}
+// Maakt van alles wat uit opslag of een back-up komt een geldige, complete structuur (ook van de eerste versie van de app).
+function normalize(d) {
+  const out = { series: [], scripts: [], stats: [], settings: { ...DEFAULTS }, collapsed: {}, lastBackup: null, savedAt: 0 };
+  if (!d || typeof d !== 'object') return out;
+  const s = d.settings || {};
+  out.settings = {
+    newDays: clampInt(s.newDays, 0, 365, DEFAULTS.newDays),
+    wpm: clampInt(s.wpm, 60, 300, DEFAULTS.wpm),
+    backupDays: clampInt(s.backupDays, 1, 90, DEFAULTS.backupDays),
+    showReviewed: !!s.showReviewed,
+    menuName: str(s.menuName, 60),
+    userName: str(s.userName, 60),
+    ytKey: str(s.ytKey, 120).trim(),
+    ytChannel: str(s.ytChannel, 80).trim(),
+    presentSize: clampInt(s.presentSize, 16, 64, DEFAULTS.presentSize)
+  };
+  const ids = new Set();
+  for (const x of Array.isArray(d.series) ? d.series : []) {
+    if (!x || typeof x.id !== 'string' || ids.has(x.id)) continue;
+    ids.add(x.id);
+    out.series.push({ id: x.id, name: str(x.name, 120) || 'Serie', created: Number(x.created) || Date.now() });
+  }
+  const seen = new Set();
+  for (const x of Array.isArray(d.scripts) ? d.scripts : []) {
+    if (!x || typeof x.id !== 'string' || seen.has(x.id)) continue;
+    seen.add(x.id);
+    let sid = x.seriesId;
+    if (!ids.has(sid)) {
+      if (!ids.has('rescued')) { ids.add('rescued'); out.series.push({ id: 'rescued', name: 'Hersteld', created: Date.now() }); }
+      sid = 'rescued';
+    }
+    const ep = Number(x.episode);
+    out.scripts.push({
+      id: x.id, seriesId: sid,
+      episode: Number.isInteger(ep) && ep > 0 ? ep : 0,
+      title: str(x.title, 200),
+      text: String(x.text == null ? '' : x.text),
+      status: STATUS[x.status] ? x.status : 'open',
+      reviewed: !!x.reviewed,
+      videoId: typeof x.videoId === 'string' && /^[\w-]{11}$/.test(x.videoId) ? x.videoId : '',
+      created: Number(x.created) || Date.now(),
+      updated: Number(x.updated) || Number(x.created) || Date.now()
+    });
+  }
+  // aflevering-nummers: uniek per serie; oude scripts zonder nummer krijgen er een in volgorde van aanmaken
+  const bySeries = {};
+  for (const x of out.scripts) { (bySeries[x.seriesId] = bySeries[x.seriesId] || []).push(x); }
+  for (const list of Object.values(bySeries)) {
+    list.sort((a, b) => a.created - b.created);
+    const used = new Set();
+    for (const x of list) { if (x.episode > 0 && !used.has(x.episode)) used.add(x.episode); else x.episode = 0; }
+    let n = 1;
+    for (const x of list) if (!x.episode) { while (used.has(n)) n++; x.episode = n; used.add(n); }
+  }
+  const sids = new Set();
+  for (const e of Array.isArray(d.stats) ? d.stats : []) {
+    if (!e || typeof e.id !== 'string' || sids.has(e.id)) continue;
+    sids.add(e.id);
+    out.stats.push({ id: e.id, date: Number(e.date) || Date.now(), seriesId: str(e.seriesId, 80), seriesName: str(e.seriesName, 120), episode: Number(e.episode) || 0, views: numOrNull(e.views), subs: numOrNull(e.subs) });
+  }
+  if (d.collapsed && typeof d.collapsed === 'object') for (const k of Object.keys(d.collapsed)) if (d.collapsed[k]) out.collapsed[k] = true;
+  out.lastBackup = Number(d.lastBackup) || null;
+  out.savedAt = Number(d.savedAt) || 0;
+  return out;
+}
+
+async function loadData() {
+  let a = null, b = null;
+  try { a = await idbGet('data'); } catch (e) { /* IndexedDB niet beschikbaar */ }
+  try { const s = localStorage.getItem(LS_KEY); if (s) b = JSON.parse(s); } catch (e) { /* geen noodkopie */ }
+  const cand = [a, b].filter(Boolean).sort((x, y) => (y.savedAt || 0) - (x.savedAt || 0));
+  return normalize(cand[0] || null);
+}
+
+function setSaveState(s) {
+  const el = $('#mkState'); if (!el) return;
+  el.className = 'msg' + (s === 'error' ? ' error' : s === 'saved' ? ' ok' : '');
+  el.textContent = s === 'saving' ? 'Opslaan…' : s === 'saved' ? 'Opgeslagen ✓' : s === 'error' ? 'Opslaan mislukt!' : '';
+}
+function scheduleSave() { dirty = true; setSaveState('saving'); clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, 300); }
+function commit() { dirty = true; return saveNow(); }
+// Slaat alleen op als er iets is gewijzigd. Zo kan een verouderd tabblad nooit nieuwere gegevens overschrijven.
+async function saveNow() {
+  clearTimeout(saveTimer);
+  if (!dirty) return;
+  dirty = false;
+  data.savedAt = Date.now();
+  let ok = false;
+  // eerst de synchrone noodkopie, want bij sluiten van de app is er geen tijd voor wachten
+  try { const s = JSON.stringify(data); if (s.length < 2.5e6) { localStorage.setItem(LS_KEY, s); ok = true; } } catch (e) { /* vol of geblokkeerd */ }
+  try { await idbSet('data', data); ok = true; } catch (e) { /* zie onder */ }
+  const was = storageOk; storageOk = ok;
+  setSaveState(ok ? 'saved' : 'error');
+  if (was !== storageOk) renderBanners();
+}
+addEventListener('pagehide', () => { saveNow(); });
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') saveNow(); else syncFromStorage();
+});
+// Als dezelfde app in een ander venster of tabblad is gewijzigd, laad die nieuwere gegevens zodra je terugkomt.
+async function syncFromStorage() {
+  if (dirty || !data) return;
+  let a = null;
+  try { a = await idbGet('data'); } catch (e) { return; }
+  if (!a || (a.savedAt || 0) <= (data.savedAt || 0) || dirty) return;
+  data = normalize(a);
+  if (ui.sel.scriptId && !getScript(ui.sel.scriptId)) ui.sel = { seriesId: '', scriptId: '', creating: false };
+  renderAll();
+}
+
+/* ---------- venstertje voor vragen ---------- */
+let closeModal = null;
+function modal({ title, text, input, buttons }) {
+  return new Promise(resolve => {
+    const root = $('#modalRoot');
+    const field = input ? h('input', { class: 'field', type: 'text', value: input.value || '', placeholder: input.placeholder || '', autocomplete: 'off', 'aria-label': title }) : null;
+    const close = action => { root.hidden = true; root.replaceChildren(); closeModal = null; resolve({ action, value: field ? field.value.trim() : null }); };
+    closeModal = close;
+    const card = h('div', { class: 'modal-card', role: 'dialog', 'aria-modal': 'true', 'aria-label': title },
+      h('h3', null, title), text ? h('p', null, text) : null, field,
+      h('div', { class: 'modal-actions' }, buttons.map(b => h('button', { class: 'btn ' + (b.kind || ''), onclick: () => close(b.value) }, b.label))));
+    root.replaceChildren(card);
+    root.hidden = false;
+    root.onclick = e => { if (e.target === root) close(null); };
+    if (field) {
+      field.focus(); field.select();
+      field.addEventListener('keydown', e => {
+        if (e.key === 'Enter') { e.preventDefault(); const p = buttons.find(b => b.kind === 'primary'); if (p) close(p.value); }
+      });
+    }
+  });
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && closeModal) closeModal(null); });
+const CANCEL = { label: 'Annuleren', value: null };
+
+/* ---------- back-upstatus en meldingen ---------- */
+function lastEdit() {
+  let m = 0;
+  for (const x of data.scripts) m = Math.max(m, x.updated || 0, x.created || 0);
+  for (const s of data.series) m = Math.max(m, s.created || 0);
+  for (const e of data.stats) m = Math.max(m, e.date || 0);
+  return m;
+}
+function backupStatus() {
+  const n = data.scripts.length + data.stats.length, last = data.lastBackup;
+  if (!last) return { text: n ? 'Nog nooit een back-up gemaakt' : 'Nog geen back-up (er is ook nog niets om te bewaren)', overdue: n > 0 };
+  const days = Math.floor((Date.now() - last) / DAY);
+  const when = days <= 0 ? 'vandaag' : days === 1 ? 'gisteren' : days + ' dagen geleden';
+  const changed = lastEdit() > last;
+  return { text: 'Laatste back-up: ' + when + (changed && days > 0 ? ' (sindsdien is er gewijzigd)' : ''), overdue: changed && days >= data.settings.backupDays };
+}
+function banner(kind, text, actions) {
+  return h('div', { class: 'banner ' + kind, role: 'status' }, text,
+    actions && actions.length ? h('div', { class: 'b-actions' }, actions.map(a => h('button', { class: 'btn small', onclick: a.fn }, a.label))) : null);
+}
+function renderBanners() {
+  const box = $('#banners'); box.replaceChildren();
+  let hidden = false; try { hidden = !!sessionStorage.getItem('hideSafari'); } catch (e) { }
+  if (isIOS && !standalone && !hidden) {
+    box.append(banner('warn', 'Je gebruikt de site nu in Safari. Zet hem eerst op je beginscherm (Deel → Zet op beginscherm) en open hem vanaf dat icoon. Scripts uit Safari staan in een andere opslag dan in de beginscherm-app.',
+      [{ label: 'Begrepen', fn: () => { try { sessionStorage.setItem('hideSafari', '1'); } catch (e) { } renderBanners(); } }]));
+  }
+  if (!storageOk) box.append(banner('danger', 'Opslaan lukt niet in deze browser, dus je werk blijft misschien niet bewaard. Maak nu een back-up.', [{ label: 'Back-up maken', fn: makeBackup }]));
+  const bs = backupStatus();
+  if (bs.overdue) box.append(banner('warn', bs.text + '. Maak een back-up zodat je scripts niet kwijtraken als je iPad of Safari-gegevens verdwijnen.', [{ label: 'Back-up maken', fn: makeBackup }]));
+  if (updateReady) box.append(banner('warn', 'Er is een nieuwe versie van de app geladen.', [{ label: 'Herladen', fn: () => location.reload() }]));
+}
+
+/* ---------- menu en navigatie ---------- */
+function renderSide() {
+  $('#sideTitle').textContent = data.settings.menuName.trim() || 'Scripts';
+  $('#nav').replaceChildren(...NAV.map(([k, label]) =>
+    h('button', { class: 'nav-btn', 'aria-current': ui.view === k ? 'page' : null, onclick: () => go(k) }, label)));
+  const bs = backupStatus(); const el = $('#backupLine');
+  el.textContent = bs.text; el.className = 'backup-line' + (bs.overdue ? ' overdue' : '');
+}
+function go(view) { ui.view = view; renderSide(); renderView(); $('#main').scrollTop = 0; }
+function renderAll() { renderSide(); renderBanners(); renderView(); }
+function renderView() {
+  const fn = { home: viewHome, scripts: viewScripts, make: viewMake, present: viewPresent, stats: viewStats }[ui.view];
+  $('#view').replaceChildren(fn());
+}
+function openInMake(x) { ui.sel = { seriesId: x.seriesId, scriptId: x.id, creating: false }; go('make'); }
+function openInPresent(x) { ui.sel = { seriesId: x.seriesId, scriptId: x.id, creating: false }; go('present'); }
+
+/* ---------- gedeelde keuzemenu's ---------- */
+function selectBox(value, options, onchange, opts = {}) {
+  const sel = h('select', { class: 'select', 'aria-label': opts.label || null, disabled: opts.disabled },
+    options.map(([v, l, dis]) => h('option', { value: v, disabled: dis }, l)));
+  sel.value = value;
+  sel.addEventListener('change', () => onchange(sel.value));
+  return h('div', { class: 'sel-wrap' }, sel);
+}
+async function promptNewSeries() {
+  const r = await modal({ title: 'Nieuwe serie', input: { value: 'Serie ' + (data.series.length + 1), placeholder: 'Naam van de serie' }, buttons: [{ label: 'Maak serie', value: 'ok', kind: 'primary' }, CANCEL] });
+  if (r.action !== 'ok') return null;
+  const sr = { id: uid(), name: (r.value || '').slice(0, 120) || 'Serie ' + (data.series.length + 1), created: Date.now() };
+  data.series.push(sr); scheduleSave();
+  return sr;
+}
+function seriesPicker(allowNew) {
+  const opts = [['', 'Kies een serie', true], ...data.series.map(s => [s.id, s.name])];
+  if (allowNew) opts.push(['__new', '＋ Nieuwe serie…']);
+  return selectBox(ui.sel.seriesId, opts, async v => {
+    if (v === '__new') {
+      const sr = await promptNewSeries();
+      if (sr) ui.sel = { seriesId: sr.id, scriptId: '', creating: false };
+    } else ui.sel = { seriesId: v, scriptId: '', creating: false };
+    renderView();
+  }, { label: 'Serie' });
+}
+function episodePicker(allowNew, placeholder) {
+  const sid = ui.sel.seriesId;
+  const opts = [['', placeholder, true]];
+  for (const x of episodesOf(sid)) opts.push([x.id, 'Aflevering ' + x.episode + ' – ' + scriptName(x)]);
+  if (allowNew && sid) opts.push(['__new', '＋ Nieuwe aflevering…']);
+  const value = allowNew && ui.sel.creating ? '__new' : ui.sel.scriptId;
+  return selectBox(value, opts, v => {
+    if (v === '__new') {
+      ui.sel.creating = true; ui.sel.scriptId = '';
+      ui.mkNum = String(nextEpisode(sid)); ui.mkTitle = ''; ui.mkText = '';
+    } else { ui.sel.creating = false; ui.sel.scriptId = v; }
+    renderView();
+    if (v === '__new') { const t = $('#mkTitle'); if (t) t.focus(); }
+  }, { label: 'Aflevering', disabled: !sid });
+}
+function statusPill(x, onchange) {
+  const sel = h('select', { class: 'pill-sel', 'aria-label': 'Status van ' + scriptName(x) },
+    STATUS_ORDER.map(k => h('option', { value: k }, STATUS[k])));
+  sel.value = x.status;
+  sel.addEventListener('change', () => onchange(sel.value));
+  return h('span', { class: 'pill-wrap ' + x.status }, sel);
+}
+
+/* ---------- scherm: Home ---------- */
+function viewHome() {
+  const box = h('div', { class: 'view' });
+  const name = data.settings.userName.trim();
+  box.append(h('div', { class: 'home-head' }, h('h1', { class: 'page-title' }, 'Home'), h('span', { class: 'welcome' }, 'Welcome' + (name ? ', ' + name : ''))));
+
+  box.append(h('h2', { class: 'sec-title' }, 'Verder gaan:'));
+  const cands = data.scripts.filter(x => x.status !== 'compleet')
+    .sort((a, b) => a.status === b.status ? b.updated - a.updated : (a.status === 'bezig' ? -1 : 1)).slice(0, 3);
+  if (!cands.length) {
+    box.append(h('div', { class: 'card' },
+      h('p', { class: 'hint', style: 'margin-top:0' }, data.scripts.length ? 'Alles is compleet.' : 'Nog geen scripts. Begin met je eerste.'),
+      h('button', { class: 'btn primary', onclick: () => go('make') }, 'Maak een script')));
+  } else for (const x of cands) {
+    const sr = seriesOf(x.seriesId);
+    box.append(h('div', { class: 'cont' },
+      h('button', { class: 'cont-main', onclick: () => openInMake(x) },
+        h('span', { class: 'srow-title' }, scriptName(x)),
+        h('span', { class: 'srow-meta' }, (sr ? sr.name : '') + ' · Aflevering ' + x.episode + ' · ' + (countWords(x.text) ? '± ' + fmtDuration(countWords(x.text)) : 'Nog leeg') + ' · bewerkt ' + ago(x.updated))),
+      isNew(x) ? h('span', { class: 'badge-new' }, 'Nieuw') : null,
+      h('span', { class: 'pill-static ' + x.status }, STATUS[x.status]),
+      h('button', { class: 'btn small', onclick: () => openInPresent(x) }, 'Presenteer ›')));
+  }
+
+  box.append(h('h2', { class: 'sec-title' }, 'Kanaal content'));
+  const rows = data.stats.slice().sort((a, b) => b.date - a.date);
+  if (!rows.length) {
+    box.append(h('div', { class: 'card' },
+      h('p', { class: 'hint', style: 'margin-top:0' }, 'Nog geen kanaalcijfers ingevoerd.'),
+      h('button', { class: 'btn', onclick: () => go('stats') }, 'Cijfers invoeren')));
+  } else {
+    const shown = ui.stAll ? rows : rows.slice(0, 8);
+    const table = h('table', { class: 'tbl' },
+      h('thead', null, h('tr', null, h('th', null, 'Datum'), h('th', null, 'Serie'), h('th', null, 'Aflevering'), h('th', { class: 'num' }, 'Viewers'), h('th', { class: 'num' }, 'Subscribers'), h('th', { 'aria-label': 'Verwijderen' }))),
+      h('tbody', null, shown.map(e => h('tr', null,
+        h('td', null, fmtDate(e.date)),
+        h('td', null, (seriesOf(e.seriesId) || {}).name || e.seriesName || '–'),
+        h('td', null, e.episode || '–'),
+        h('td', { class: 'num' }, fmtNum(e.views)),
+        h('td', { class: 'num' }, fmtNum(e.subs)),
+        h('td', null, h('button', { class: 'icon-btn', 'aria-label': 'Verwijder deze regel', onclick: () => deleteStat(e) }, '✕'))))));
+    box.append(h('div', { class: 'card' }, h('div', { class: 'tbl-wrap' }, table),
+      rows.length > 8 ? h('button', { class: 'btn small', style: 'margin-top:10px', onclick: () => { ui.stAll = !ui.stAll; renderView(); } }, ui.stAll ? 'Toon minder' : 'Toon alles (' + rows.length + ')') : null));
+  }
+  return box;
+}
+async function deleteStat(e) {
+  const c = await modal({ title: 'Regel verwijderen?', text: fmtDate(e.date) + ' · aflevering ' + (e.episode || '–') + ' · ' + fmtNum(e.views) + ' viewers.', buttons: [{ label: 'Verwijderen', value: 'yes', kind: 'danger' }, CANCEL] });
+  if (c.action !== 'yes') return;
+  data.stats = data.stats.filter(t => t.id !== e.id);
+  await commit(); renderAll();
+}
+
+/* ---------- scherm: Scripts ---------- */
+function matches(x, q) {
+  if (ui.filter === 'nieuw') { if (!isNew(x)) return false; }
+  else if (ui.filter !== 'all' && x.status !== ui.filter) return false;
+  if (q && !(scriptName(x).toLowerCase().includes(q) || (x.text || '').toLowerCase().includes(q))) return false;
+  return true;
+}
+function viewScripts() {
+  const box = h('div', { class: 'view' });
+  box.append(h('div', { class: 'title-row' }, h('h1', { class: 'page-title' }, 'Scripts'),
+    h('button', { class: 'btn', onclick: async () => { if (await promptNewSeries()) renderView(); } }, '+ Serie')));
+  const search = h('input', { class: 'searchbar', type: 'search', placeholder: 'Zoeken in titels en scripts', autocomplete: 'off', autocapitalize: 'off', value: ui.q });
+  search.addEventListener('input', () => { ui.q = search.value; renderList(); });
+  chipsEl = h('div', { class: 'chips', role: 'group', 'aria-label': 'Filter op status' });
+  listEl = h('div', null);
+  box.append(search, chipsEl, listEl);
+  renderChips(); renderList();
+  return box;
+}
+function renderChips() {
+  if (!chipsEl) return;
+  const defs = [['all', 'Alles'], ['open', 'Niet behandeld'], ['bezig', 'Bezig'], ['compleet', 'Compleet'], ['nieuw', 'Nieuw']];
+  const count = k => k === 'all' ? data.scripts.length : k === 'nieuw' ? data.scripts.filter(isNew).length : data.scripts.filter(x => x.status === k).length;
+  chipsEl.replaceChildren(...defs.map(([k, label]) =>
+    h('button', { class: 'chip', 'aria-pressed': String(ui.filter === k), onclick: () => { ui.filter = k; renderChips(); renderList(); } },
+      label, h('span', { class: 'n' }, count(k)))));
+}
+function scriptRow(x) {
+  const words = countWords(x.text);
+  let rev = null;
+  if (data.settings.showReviewed) {
+    const cb = h('input', { type: 'checkbox', checked: x.reviewed, 'aria-label': 'Reviewd: ' + scriptName(x) });
+    cb.addEventListener('change', () => { x.reviewed = cb.checked; x.updated = Date.now(); scheduleSave(); });
+    rev = h('label', { class: 'rev' }, cb, 'Reviewd');
+  }
+  return h('li', { class: 'srow' },
+    h('button', { class: 'srow-main', onclick: () => openInMake(x) },
+      h('span', { class: 'srow-title' }, scriptName(x)),
+      h('span', { class: 'srow-meta' }, 'Aflevering ' + x.episode + ' · ' + (words ? '± ' + fmtDuration(words) : 'Nog leeg'))),
+    isNew(x) ? h('span', { class: 'badge-new' }, 'Nieuw') : null,
+    statusPill(x, v => { x.status = v; x.updated = Date.now(); scheduleSave(); renderChips(); renderList(); }),
+    rev);
+}
+function seriesEl(s, all, vis, filtering) {
+  const collapsed = !!data.collapsed[s.id] && !filtering;
+  const done = all.filter(x => x.status === 'compleet').length;
+  const pct = all.length ? Math.round(done / all.length * 100) : 0;
+  return h('section', { class: 'series' },
+    h('div', { class: 'series-head' },
+      h('button', { class: 'series-toggle', 'aria-expanded': String(!collapsed), onclick: () => { if (data.collapsed[s.id]) delete data.collapsed[s.id]; else data.collapsed[s.id] = true; scheduleSave(); renderList(); } },
+        h('span', { class: 'chev' }, collapsed ? '▸' : '▾'), h('span', { class: 'series-name' }, s.name)),
+      h('span', { class: 'series-count', title: 'Compleet' }, done + '/' + all.length),
+      h('button', { class: 'icon-btn', 'aria-label': 'Serie ' + s.name + ': meer opties', onclick: () => seriesMenu(s) }, '⋯')),
+    h('div', { class: 'bar', 'aria-hidden': 'true' }, h('div', { style: 'width:' + pct + '%' })),
+    collapsed ? null : (vis.length ? h('ul', { class: 'srows', style: 'list-style:none;margin:0;padding:0' }, vis.sort((a, b) => a.episode - b.episode).map(scriptRow))
+      : (all.length ? null : h('p', { class: 'none' }, 'Nog geen scripts in deze serie.'))));
+}
+function renderList() {
+  if (!listEl) return;
+  listEl.replaceChildren();
+  if (!data.series.length) {
+    listEl.append(h('div', { class: 'card' }, h('p', { class: 'hint', style: 'margin-top:0' }, 'Nog geen series of scripts.'),
+      h('button', { class: 'btn primary', onclick: () => go('make') }, 'Maak je eerste script')));
+    return;
+  }
+  const q = ui.q.trim().toLowerCase();
+  const filtering = ui.filter !== 'all' || !!q;
+  let shown = 0;
+  for (const s of data.series) {
+    const all = data.scripts.filter(x => x.seriesId === s.id);
+    const vis = all.filter(x => matches(x, q));
+    if (filtering && !vis.length) continue;
+    shown++;
+    listEl.append(seriesEl(s, all, vis, filtering));
+  }
+  if (filtering && !shown) listEl.append(h('p', { class: 'none' }, 'Geen scripts gevonden.'));
+}
+async function seriesMenu(s) {
+  const r = await modal({ title: s.name, buttons: [{ label: 'Naam wijzigen', value: 'rename' }, { label: 'Serie verwijderen', value: 'delete', kind: 'danger' }, CANCEL] });
+  if (r.action === 'rename') {
+    const n = await modal({ title: 'Naam wijzigen', input: { value: s.name }, buttons: [{ label: 'Opslaan', value: 'ok', kind: 'primary' }, CANCEL] });
+    if (n.action === 'ok' && n.value) { s.name = n.value.slice(0, 120); scheduleSave(); renderAll(); }
+  } else if (r.action === 'delete') {
+    const count = data.scripts.filter(x => x.seriesId === s.id).length;
+    const c = await modal({ title: 'Serie verwijderen?', text: count ? '“' + s.name + '” en de ' + count + ' scripts erin worden verwijderd. Dit kun je niet ongedaan maken (maak eerst een back-up als je twijfelt).' : '“' + s.name + '” wordt verwijderd.', buttons: [{ label: 'Verwijderen', value: 'yes', kind: 'danger' }, CANCEL] });
+    if (c.action !== 'yes') return;
+    data.scripts = data.scripts.filter(x => x.seriesId !== s.id);
+    data.series = data.series.filter(x => x.id !== s.id);
+    delete data.collapsed[s.id];
+    if (ui.sel.seriesId === s.id) ui.sel = { seriesId: '', scriptId: '', creating: false };
+    scheduleSave(); renderAll();
+  }
+}
+
+/* ---------- scherm: Make scripts ---------- */
+function viewMake() {
+  const box = h('div', { class: 'view' }, h('h1', { class: 'page-title' }, 'Maak scripts'));
+  box.append(h('div', { class: 'stack' }, seriesPicker(true), h('div', { id: 'epWrap' }, episodePicker(true, 'Kies een aflevering nummer'))));
+  if (!data.series.length) box.append(h('p', { class: 'hint' }, 'Begin met “＋ Nieuwe serie…” in het eerste keuzemenu.'));
+  if (ui.sel.seriesId && (ui.sel.creating || selScript())) box.append(makeForm());
+  return box;
+}
+function refreshEpisodeSelect() { const w = $('#epWrap'); if (w) w.replaceChildren(episodePicker(true, 'Kies een aflevering nummer')); }
+function checkNum(v) {
+  const s = String(v).trim();
+  if (!/^\d+$/.test(s) || Number(s) < 1 || Number(s) > 99999) return { n: 0, err: s ? 'Vul een heel getal in, 1 of hoger.' : 'Vul het nummer van de aflevering in.' };
+  const n = Number(s), self = selScript();
+  const clash = data.scripts.find(x => x.seriesId === ui.sel.seriesId && x.episode === n && x !== self);
+  return clash ? { n: 0, err: 'Aflevering ' + n + ' bestaat al in deze serie (' + scriptName(clash) + '). Kies hem in het keuzemenu om te bewerken.' } : { n, err: '' };
+}
+function showErr(t) { const e = $('#mkErr'); if (e) { e.textContent = t || ''; e.className = 'msg' + (t ? ' error' : ''); } }
+function updateMkStats() {
+  const el = $('#mkStats'); if (!el) return;
+  const x = selScript(); const text = x ? x.text : ui.mkText; const w = countWords(text);
+  el.textContent = w ? w + ' woorden · ± ' + fmtDuration(w) + ' bij ' + data.settings.wpm + ' woorden per minuut' : 'Nog leeg';
+}
+function touch(x) { x.updated = Date.now(); scheduleSave(); }
+// Een nieuw script wordt aangemaakt zodra er een titel of tekst is en het nummer klopt.
+function maybeCreate() {
+  if (!ui.sel.creating) return false;
+  if (!ui.mkTitle.trim() && !ui.mkText.trim()) return false;
+  const r = checkNum(ui.mkNum);
+  if (!r.n) { showErr(r.err); return false; }
+  const now = Date.now();
+  const x = { id: uid(), seriesId: ui.sel.seriesId, episode: r.n, title: ui.mkTitle, text: ui.mkText, status: 'open', reviewed: false, videoId: '', created: now, updated: now };
+  data.scripts.push(x);
+  ui.sel.scriptId = x.id; ui.sel.creating = false;
+  scheduleSave(); refreshEpisodeSelect();
+  const d = $('#mkDelete'); if (d) d.hidden = false;
+  showErr(''); updateMkStats();
+  return true;
+}
+function makeForm() {
+  const x = selScript();
+  const num = h('input', { class: 'inp', id: 'mkNum', type: 'text', inputmode: 'numeric', pattern: '[0-9]*', autocomplete: 'off', 'aria-label': 'Aflevering nummer', value: x ? String(x.episode) : ui.mkNum });
+  const title = h('input', { class: 'inp', id: 'mkTitle', type: 'text', autocomplete: 'off', placeholder: 'Titel van de video', 'aria-label': 'Videonaam', value: x ? x.title : ui.mkTitle });
+  const ta = h('textarea', { class: 'mk-text', id: 'mkText', placeholder: 'Script invoer: schrijf of plak hier je script…', spellcheck: 'true', 'aria-label': 'Script invoer' });
+  ta.value = x ? x.text : ui.mkText;
+
+  num.addEventListener('input', () => {
+    const cur = selScript(), r = checkNum(num.value);
+    if (cur) { if (r.n) { cur.episode = r.n; touch(cur); refreshEpisodeSelect(); } }
+    else { ui.mkNum = num.value; if (r.n) maybeCreate(); }
+    showErr(r.err);
+  });
+  num.addEventListener('blur', () => { const cur = selScript(); if (cur && !checkNum(num.value).n) { num.value = String(cur.episode); showErr(''); } });
+  title.addEventListener('input', () => {
+    const cur = selScript();
+    if (cur) { cur.title = title.value; touch(cur); refreshEpisodeSelect(); }
+    else { ui.mkTitle = title.value; maybeCreate(); }
+  });
+  ta.addEventListener('input', () => {
+    const cur = selScript();
+    if (cur) { cur.text = ta.value; touch(cur); }
+    else { ui.mkText = ta.value; maybeCreate(); }
+    updateMkStats();
+  });
+
+  const save = h('button', { class: 'btn save', id: 'mkSave', onclick: async () => {
+    if (!selScript() && !maybeCreate()) {
+      if (!ui.mkTitle.trim() && !ui.mkText.trim()) { const m = $('#mkState'); m.className = 'msg'; m.textContent = 'Er is nog niets om op te slaan.'; }
+      return;
+    }
+    await commit();
+  } }, 'Opslaan');
+  const del = h('button', { class: 'btn danger small', id: 'mkDelete', hidden: !x, onclick: async () => {
+    const cur = selScript(); if (!cur) return;
+    const c = await modal({ title: 'Script verwijderen?', text: '“' + scriptName(cur) + '” wordt verwijderd. Dit kun je niet ongedaan maken.', buttons: [{ label: 'Verwijderen', value: 'yes', kind: 'danger' }, CANCEL] });
+    if (c.action !== 'yes') return;
+    data.scripts = data.scripts.filter(t => t.id !== cur.id);
+    ui.sel.scriptId = ''; scheduleSave(); renderAll();
+  } }, 'Verwijderen');
+
+  const form = h('div', { class: 'stack', style: 'margin-top:14px' },
+    h('div', { class: 'row2' },
+      h('div', null, h('label', { class: 'field-label', for: 'mkNum' }, 'Nr.'), num),
+      h('div', null, h('label', { class: 'field-label', for: 'mkTitle' }, 'Videonaam'), title)),
+    h('p', { class: 'msg', id: 'mkErr', 'aria-live': 'polite' }),
+    ta,
+    h('p', { class: 'stat-line', id: 'mkStats' }),
+    h('div', { class: 'actions' }, h('div', { class: 'left' }, save, h('span', { class: 'msg', id: 'mkState', 'aria-live': 'polite' })), h('div', { class: 'right' }, del)));
+  queueMicrotask(updateMkStats);
+  return form;
+}
+
+/* ---------- scherm: Present scripts ---------- */
+function viewPresent() {
+  const box = h('div', { class: 'view' }, h('h1', { class: 'page-title' }, 'Present scripts'));
+  box.append(h('div', { class: 'stack' }, seriesPicker(false), h('div', { id: 'epWrap' }, episodePicker(false, 'Kies een aflevering'))));
+  const x = selScript();
+  if (!x) {
+    box.append(h('p', { class: 'hint' }, data.scripts.length ? 'Kies een serie en een aflevering om het script te lezen.' : 'Je hebt nog geen scripts. Ga naar Make scripts om er een te schrijven.'));
+    return box;
+  }
+  if (ui.pres.id !== x.id) ui.pres = { id: x.id, status: '', reviewed: null };
+  const words = countWords(x.text);
+  const textBox = h('div', { class: 'script-box', id: 'presText', style: 'font-size:' + data.settings.presentSize + 'px' },
+    x.text.trim() ? x.text : h('span', { class: 'muted' }, 'Dit script is nog leeg.'));
+  const sizeBtn = (label, delta, aria) => h('button', { class: 'btn small', 'aria-label': aria, onclick: () => {
+    data.settings.presentSize = clampInt(data.settings.presentSize + delta, 16, 64, 24);
+    textBox.style.fontSize = data.settings.presentSize + 'px'; scheduleSave();
+  } }, label);
+  box.append(h('div', { class: 'meta-line', style: 'margin-top:14px' },
+    h('span', null, 'Aflevering ' + x.episode + ' · ' + (words ? '± ' + fmtDuration(words) : 'Nog leeg')),
+    h('span', { class: 'pill-static ' + x.status }, STATUS[x.status]),
+    isNew(x) ? h('span', { class: 'badge-new' }, 'Nieuw') : null,
+    data.settings.showReviewed && x.reviewed ? h('span', { class: 'badge-rev' }, '✓ Reviewd') : null,
+    h('span', { class: 'size-ctl' }, sizeBtn('A−', -2, 'Kleinere letters'), sizeBtn('A+', 2, 'Grotere letters'))));
+  box.append(h('div', { style: 'margin-top:10px' }, textBox));
+
+  const stSel = h('select', { class: 'pill-sel', 'aria-label': 'Nieuwe status' },
+    h('option', { value: '', disabled: true }, 'Nieuwe status'), STATUS_ORDER.map(k => h('option', { value: k }, STATUS[k])));
+  stSel.value = ui.pres.status;
+  stSel.addEventListener('change', () => { ui.pres.status = stSel.value; });
+  let rev = null;
+  if (data.settings.showReviewed) {
+    const cb = h('input', { type: 'checkbox', checked: ui.pres.reviewed === null ? x.reviewed : ui.pres.reviewed, 'aria-label': 'Reviewd' });
+    cb.addEventListener('change', () => { ui.pres.reviewed = cb.checked; });
+    rev = h('label', { class: 'rev' }, cb, 'Reviewd');
+  }
+  const msg = h('span', { class: 'msg', id: 'presMsg', 'aria-live': 'polite' });
+  const save = h('button', { class: 'btn save', id: 'presSave', onclick: async () => {
+    let changed = false;
+    if (ui.pres.status && ui.pres.status !== x.status) { x.status = ui.pres.status; changed = true; }
+    if (ui.pres.reviewed !== null && ui.pres.reviewed !== x.reviewed) { x.reviewed = ui.pres.reviewed; changed = true; }
+    if (!changed) { msg.className = 'msg'; msg.textContent = 'Niets gewijzigd.'; return; }
+    x.updated = Date.now(); ui.pres.status = ''; ui.pres.reviewed = null;
+    await commit(); renderSide(); renderView();
+    const m = $('#presMsg'); if (m) { m.className = 'msg ok'; m.textContent = 'Opgeslagen ✓'; }
+  } }, 'Opslaan');
+  box.append(h('div', { class: 'actions', style: 'margin-top:14px' },
+    h('div', { class: 'left' }, save, msg),
+    h('div', { class: 'right' }, rev, h('span', { class: 'pill-wrap pending' }, stSel))));
+  return box;
+}
+
+/* ---------- scherm: Insert statistics ---------- */
+function parseCount(s) {
+  const t = String(s).replace(/[\s.,]/g, '');
+  if (!t) return null;
+  return /^\d{1,12}$/.test(t) ? Number(t) : NaN;
+}
+function parseVideoId(s) {
+  s = (s || '').trim();
+  if (!s) return '';
+  if (/^[\w-]{11}$/.test(s)) return s;
+  try {
+    const u = new URL(/^https?:/i.test(s) ? s : 'https://' + s);
+    const host = u.hostname.replace(/^www\./, '').replace(/^m\./, '');
+    if (host === 'youtu.be') { const id = u.pathname.slice(1).split('/')[0]; return /^[\w-]{11}$/.test(id) ? id : null; }
+    if (host === 'youtube.com' || host === 'youtube-nocookie.com') {
+      const v = u.searchParams.get('v'); if (v && /^[\w-]{11}$/.test(v)) return v;
+      const m = u.pathname.match(/^\/(?:shorts|live|embed|v)\/([\w-]{11})/); if (m) return m[1];
+    }
+  } catch (e) { /* geen geldige link */ }
+  return null;
+}
+function ytMsg(text, kind, withSettings) {
+  const m = $('#ytMsg'); if (!m) return;
+  m.className = 'msg' + (kind ? ' ' + kind : '');
+  m.replaceChildren(text);
+  if (withSettings) m.append(' ', h('button', { class: 'btn small', onclick: () => { openSettings(); const d = $('#ytSteps'); if (d) { d.open = true; d.scrollIntoView({ block: 'start' }); } } }, 'Open instellingen en uitleg'));
+}
+function viewStats() {
+  const box = h('div', { class: 'view' }, h('h1', { class: 'page-title' }, 'Invoer kanaal content'));
+  const tile = (label, key) => {
+    const inp = h('input', { class: 'tile-inp', type: 'text', inputmode: 'numeric', placeholder: '0', autocomplete: 'off', 'aria-label': label, value: ui[key] });
+    inp.addEventListener('input', () => { ui[key] = inp.value; });
+    return h('label', { class: 'tile' }, h('span', { class: 'tile-label' }, label), inp);
+  };
+  box.append(h('div', { class: 'tiles' }, tile('Viewer count', 'stViews'), tile('Subscriber count', 'stSubs')));
+  box.append(h('div', { class: 'stack', style: 'margin-top:14px' }, seriesPicker(false), h('div', { id: 'epWrap' }, episodePicker(false, 'Kies een aflevering'))));
+  const x = selScript();
+  if (x) {
+    const link = h('input', { class: 'inp', id: 'ytLink', type: 'text', placeholder: 'https://youtu.be/…', autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', 'aria-label': 'YouTube-link van deze video', value: x.videoId ? 'https://youtu.be/' + x.videoId : '' });
+    link.addEventListener('change', () => {
+      const id = parseVideoId(link.value);
+      if (id === null) { ytMsg('Dit lijkt geen YouTube-link.', 'error'); link.value = x.videoId ? 'https://youtu.be/' + x.videoId : ''; return; }
+      x.videoId = id; scheduleSave(); link.value = id ? 'https://youtu.be/' + id : ''; ytMsg('');
+    });
+    box.append(h('div', { style: 'margin-top:12px' }, h('label', { class: 'field-label', for: 'ytLink' }, 'YouTube-link van deze video (alleen nodig voor sync)'), link));
+  }
+  box.append(h('div', { style: 'margin-top:12px' }, h('button', { class: 'btn wide', id: 'btnSync', onclick: syncYouTube }, h('span', null, 'Sync met YouTube'), h('span', { 'aria-hidden': 'true' }, '→'))));
+  box.append(h('p', { class: 'msg', id: 'ytMsg', 'aria-live': 'polite', style: 'margin-top:8px' }));
+  const msg = h('span', { class: 'msg', id: 'stMsg', 'aria-live': 'polite' });
+  box.append(h('div', { class: 'actions', style: 'margin-top:12px' }, h('div', { class: 'left' }, h('button', { class: 'btn save', onclick: saveStats }, 'Opslaan'), msg)));
+  return box;
+}
+async function saveStats() {
+  const m = $('#stMsg'); const say = (t, k) => { m.className = 'msg' + (k ? ' ' + k : ''); m.textContent = t; };
+  const x = selScript();
+  if (!x) { say('Kies eerst een serie en een aflevering.', 'error'); return; }
+  const v = parseCount(ui.stViews), s = parseCount(ui.stSubs);
+  if (Number.isNaN(v) || Number.isNaN(s)) { say('Vul alleen cijfers in.', 'error'); return; }
+  if (v === null && s === null) { say('Vul minstens één aantal in.', 'error'); return; }
+  const sr = seriesOf(x.seriesId);
+  data.stats.push({ id: uid(), date: Date.now(), seriesId: x.seriesId, seriesName: sr ? sr.name : '', episode: x.episode, views: v, subs: s });
+  ui.stViews = ''; ui.stSubs = '';
+  await commit(); renderSide(); renderView();
+  const mm = $('#stMsg'); if (mm) { mm.className = 'msg ok'; mm.textContent = 'Opgeslagen ✓ Je ziet het nu in de tabel op Home.'; }
+}
+async function ytFetch(endpoint, params) {
+  const url = 'https://www.googleapis.com/youtube/v3/' + endpoint + '?' + new URLSearchParams({ ...params, key: data.settings.ytKey });
+  let res;
+  try { res = await fetch(url); } catch (e) { throw new Error('Geen verbinding met YouTube. Ben je online?'); }
+  let j = null; try { j = await res.json(); } catch (e) { /* geen json */ }
+  if (!res.ok) {
+    const raw = j && j.error && j.error.message ? String(j.error.message) : '';
+    let tip = '';
+    if (/referer/i.test(raw)) tip = ' Controleer bij je sleutel in Google Cloud of het websiteadres ' + location.origin + '/* erbij staat.';
+    else if (/not valid|invalid/i.test(raw)) tip = ' Controleer of je de sleutel volledig hebt geplakt.';
+    else if (/has not been used|disabled|not enabled/i.test(raw)) tip = ' Zet “YouTube Data API v3” aan in je Google Cloud-project.';
+    else if (/quota/i.test(raw)) tip = ' Het gratis dagtegoed is op. Probeer het morgen opnieuw.';
+    throw new Error((raw ? 'YouTube meldt: ' + raw : 'YouTube gaf foutcode ' + res.status + '.') + tip);
+  }
+  return j;
+}
+async function syncYouTube() {
+  const st = data.settings, x = selScript(), btn = $('#btnSync');
+  if (!st.ytKey) { ytMsg('Vul eerst je YouTube API-sleutel in bij Instellingen.', 'error', true); return; }
+  if (!st.ytChannel && !(x && x.videoId)) { ytMsg('Vul bij Instellingen je kanaal in, en/of de link van deze video hierboven.', 'error', true); return; }
+  btn.disabled = true; ytMsg('Bezig met ophalen…');
+  try {
+    let subs = null, views = null; const notes = [];
+    if (st.ytChannel) {
+      const ch = st.ytChannel.trim();
+      const q = /^UC[\w-]{22}$/.test(ch) ? { id: ch } : { forHandle: ch.startsWith('@') ? ch : '@' + ch };
+      const r = await ytFetch('channels', { part: 'statistics', ...q });
+      const it = r.items && r.items[0];
+      if (!it) notes.push('Kanaal niet gevonden: controleer de naam in Instellingen.');
+      else if (it.statistics.hiddenSubscriberCount) notes.push('Je abonnees zijn verborgen op je kanaal.');
+      else subs = Number(it.statistics.subscriberCount);
+    }
+    if (x && x.videoId) {
+      const r = await ytFetch('videos', { part: 'statistics', id: x.videoId });
+      const it = r.items && r.items[0];
+      if (!it) notes.push('Video niet gevonden: controleer de link.');
+      else views = Number(it.statistics.viewCount);
+    } else if (x) notes.push('Vul de YouTube-link van deze video in om ook de viewers op te halen.');
+    else notes.push('Kies een aflevering om ook de viewers op te halen.');
+    if (views != null) { ui.stViews = String(views); const i = document.querySelector('.tile-inp[aria-label="Viewer count"]'); if (i) i.value = ui.stViews; }
+    if (subs != null) { ui.stSubs = String(subs); const i = document.querySelector('.tile-inp[aria-label="Subscriber count"]'); if (i) i.value = ui.stSubs; }
+    const got = [views != null ? fmtNum(views) + ' viewers' : '', subs != null ? fmtNum(subs) + ' subscribers' : ''].filter(Boolean).join(' en ');
+    ytMsg((got ? 'Opgehaald: ' + got + '. Controleer en druk op Opslaan. ' : '') + notes.join(' '), got ? 'ok' : 'error');
+  } catch (e) { ytMsg(e.message || String(e), 'error'); }
+  finally { btn.disabled = false; }
+}
+
+/* ---------- back-up en terugzetten ---------- */
+const crcTable = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(b) { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = crcTable[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function buildZip(entries) {
+  const enc = new TextEncoder(), chunks = [], central = [];
+  let offset = 0;
+  const d = new Date();
+  const time = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1);
+  const date = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+  for (const e of entries) {
+    const nameB = enc.encode(e.name), body = enc.encode(e.content), crc = crc32(body);
+    const lh = new DataView(new ArrayBuffer(30));
+    lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); lh.setUint16(8, 0, true);
+    lh.setUint16(10, time, true); lh.setUint16(12, date, true); lh.setUint32(14, crc, true);
+    lh.setUint32(18, body.length, true); lh.setUint32(22, body.length, true); lh.setUint16(26, nameB.length, true); lh.setUint16(28, 0, true);
+    chunks.push(new Uint8Array(lh.buffer), nameB, body);
+    const ch = new DataView(new ArrayBuffer(46));
+    ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true); ch.setUint16(10, 0, true);
+    ch.setUint16(12, time, true); ch.setUint16(14, date, true); ch.setUint32(16, crc, true);
+    ch.setUint32(20, body.length, true); ch.setUint32(24, body.length, true); ch.setUint16(28, nameB.length, true);
+    ch.setUint32(42, offset, true);
+    central.push(new Uint8Array(ch.buffer), nameB);
+    offset += 30 + nameB.length + body.length;
+  }
+  let cd = 0; for (const c of central) cd += c.length;
+  const end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true); end.setUint16(8, entries.length, true); end.setUint16(10, entries.length, true);
+  end.setUint32(12, cd, true); end.setUint32(16, offset, true);
+  return new Blob([...chunks, ...central, new Uint8Array(end.buffer)], { type: 'application/zip' });
+}
+function readZipEntry(buf, wanted) {
+  const dv = new DataView(buf), u8 = new Uint8Array(buf), dec = new TextDecoder();
+  let p = 0;
+  while (p + 30 <= u8.length && dv.getUint32(p, true) === 0x04034b50) {
+    const flags = dv.getUint16(p + 6, true), method = dv.getUint16(p + 8, true), size = dv.getUint32(p + 18, true);
+    const nlen = dv.getUint16(p + 26, true), elen = dv.getUint16(p + 28, true);
+    const name = dec.decode(u8.subarray(p + 30, p + 30 + nlen));
+    const start = p + 30 + nlen + elen;
+    if (method !== 0 || (flags & 8)) throw new Error('Dit zipbestand is niet door deze app gemaakt. Pak het uit en kies scripts-backup.json.');
+    if (name.split('/').pop() === wanted) return dec.decode(u8.subarray(start, start + size));
+    p = start + size;
+  }
+  return null;
+}
+function safeName(s, fallback) {
+  s = String(s || '').replace(/["?*<>|\u0000-\u001f]/g, '').replace(/[\\/:]/g, '-').replace(/\s+/g, ' ').trim().replace(/^\.+/, '');
+  return (s || fallback).slice(0, 80).trim();
+}
+function exportObject() {
+  const { ytKey, ...settings } = data.settings; // de YouTube-sleutel gaat nooit mee in een back-up
+  return { app: 'scripts-app', format: 2, exportedAt: new Date().toISOString(), settings, series: data.series, scripts: data.scripts, stats: data.stats };
+}
+function buildBackupZip() {
+  const entries = [];
+  entries.push({ name: 'LEESMIJ.txt', content: 'Back-up van je scripts, gemaakt op ' + ymd() + '.\n\nMappen zijn series, tekstbestanden zijn scripts (het getal vooraan is het aflevering-nummer).\n\nTerugzetten: open de app, ga naar Instellingen → Back-up → Terugzetten en kies dit zipbestand (of scripts-backup.json).\n' });
+  entries.push({ name: 'scripts-backup.json', content: JSON.stringify(exportObject(), null, 1) });
+  const pad = (i, n) => String(i + 1).padStart(String(Math.max(n, 9)).length, '0');
+  data.series.forEach((s, si) => {
+    const folder = pad(si, data.series.length) + ' ' + safeName(s.name, 'Serie');
+    const list = episodesOf(s.id), used = new Set();
+    list.forEach(x => {
+      const base = String(x.episode).padStart(3, '0') + ' ' + safeName(scriptName(x), 'Script');
+      let name = base, k = 2;
+      while (used.has(name.toLowerCase())) name = base + ' (' + (k++) + ')';
+      used.add(name.toLowerCase());
+      entries.push({ name: 'Scripts/' + folder + '/' + name + '.txt', content: x.text });
+    });
+    if (!list.length) entries.push({ name: 'Scripts/' + folder + '/.leeg', content: '' });
+  });
+  return buildZip(entries);
+}
+function markBackup() { data.lastBackup = Date.now(); commit(); renderSide(); renderBanners(); refreshSettingsInfo(); }
+async function makeBackup() {
+  if (!data.scripts.length && !data.series.length && !data.stats.length) { await modal({ title: 'Nog niets om te bewaren', text: 'Maak eerst een serie en een script.', buttons: [{ label: 'OK', value: 'ok', kind: 'primary' }] }); return; }
+  await saveNow();
+  const blob = buildBackupZip();
+  const name = 'scripts-backup-' + ymd() + '.zip';
+  try {
+    const file = new File([blob], name, { type: 'application/zip' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], title: name });
+      markBackup(); return;
+    }
+  } catch (e) {
+    if (e && e.name === 'AbortError') return; // gebruiker koos annuleren: dan geen back-up gemaakt
+  }
+  const url = URL.createObjectURL(blob);
+  const a = h('a', { href: url, download: name }); document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+  markBackup();
+}
+function mergeData(base, inc) {
+  const out = JSON.parse(JSON.stringify(base));
+  const sIds = new Set(out.series.map(s => s.id));
+  for (const s of inc.series) if (!sIds.has(s.id)) out.series.push(s);
+  const idx = new Map(out.scripts.map((x, i) => [x.id, i]));
+  for (const x of inc.scripts) {
+    if (!idx.has(x.id)) out.scripts.push(x);
+    else if ((x.updated || 0) > (out.scripts[idx.get(x.id)].updated || 0)) out.scripts[idx.get(x.id)] = x;
+  }
+  const eIds = new Set(out.stats.map(e => e.id));
+  for (const e of inc.stats) if (!eIds.has(e.id)) out.stats.push(e);
+  return normalize(out);
+}
+async function restoreFromFile(file) {
+  try {
+    const buf = await file.arrayBuffer(), u8 = new Uint8Array(buf);
+    let text;
+    if (u8[0] === 0x50 && u8[1] === 0x4b) {
+      text = readZipEntry(buf, 'scripts-backup.json');
+      if (!text) throw new Error('In dit zipbestand zit geen scripts-backup.json.');
+    } else text = new TextDecoder().decode(u8);
+    let parsed;
+    try { parsed = JSON.parse(text); } catch (e) { throw new Error('Dit bestand is geen back-up van deze app.'); }
+    if (!parsed || !Array.isArray(parsed.series) || !Array.isArray(parsed.scripts)) throw new Error('Dit bestand is geen back-up van deze app.');
+    const inc = normalize(parsed);
+    const r = await modal({
+      title: 'Back-up terugzetten',
+      text: 'De back-up bevat ' + inc.series.length + ' series en ' + inc.scripts.length + ' scripts. Samenvoegen behoudt wat je nu hebt en voegt toe wat ontbreekt (bij verschil wint de nieuwste). Vervangen zet alles terug naar de back-up.',
+      buttons: [{ label: 'Samenvoegen', value: 'merge', kind: 'primary' }, { label: 'Alles vervangen', value: 'replace', kind: 'danger' }, CANCEL]
+    });
+    if (r.action !== 'merge' && r.action !== 'replace') return;
+    try { await idbSet('prev', JSON.parse(JSON.stringify(data))); } catch (e) { /* geen ongedaan-maken mogelijk */ }
+    const last = data.lastBackup, key = data.settings.ytKey;
+    data = r.action === 'merge' ? mergeData(data, inc) : { ...inc, collapsed: {} };
+    data.lastBackup = last; data.settings.ytKey = key;
+    if (ui.sel.scriptId && !getScript(ui.sel.scriptId)) ui.sel = { seriesId: '', scriptId: '', creating: false };
+    await commit(); renderAll(); openSettings();
+  } catch (e) {
+    await modal({ title: 'Terugzetten mislukt', text: e.message || String(e), buttons: [{ label: 'OK', value: 'ok', kind: 'primary' }] });
+  }
+}
+async function undoRestore() {
+  let prev = null; try { prev = await idbGet('prev'); } catch (e) { }
+  if (!prev) return;
+  const c = await modal({ title: 'Laatste terugzetting ongedaan maken?', text: 'Je scripts gaan terug naar hoe ze waren vlak vóór het terugzetten.', buttons: [{ label: 'Ongedaan maken', value: 'yes', kind: 'danger' }, CANCEL] });
+  if (c.action !== 'yes') return;
+  const last = data.lastBackup, key = data.settings.ytKey;
+  data = normalize(prev); data.lastBackup = last; data.settings.ytKey = key;
+  if (ui.sel.scriptId && !getScript(ui.sel.scriptId)) ui.sel = { seriesId: '', scriptId: '', creating: false };
+  await commit(); renderAll(); refreshSettingsInfo();
+}
+
+/* ---------- instellingen ---------- */
+function openSettings() {
+  const s = data.settings;
+  $('#setMenuName').value = s.menuName; $('#setUserName').value = s.userName;
+  $('#setNew').value = s.newDays; $('#setWpm').value = s.wpm; $('#setReviewed').checked = s.showReviewed; $('#setBackupDays').value = s.backupDays;
+  $('#setYtChannel').value = s.ytChannel; $('#setYtKey').value = s.ytKey;
+  $('#originHint').textContent = location.origin + '/*';
+  const sel = $('#calScript');
+  const cands = data.scripts.filter(x => countWords(x.text) >= 50);
+  sel.replaceChildren(...(cands.length ? cands.map(x => h('option', { value: x.id }, ((seriesOf(x.seriesId) || {}).name || '') + ' – ' + scriptName(x) + ' (' + countWords(x.text) + ' woorden)')) : [h('option', { value: '' }, 'Nog geen script met minstens 50 woorden')]));
+  $('#calResult').textContent = '';
+  refreshSettingsInfo();
+  $('#settings').hidden = false;
+}
+async function refreshSettingsInfo() {
+  $('#backupInfo').textContent = backupStatus().text;
+  $('#versionInfo').textContent = 'Versie ' + APP_VERSION + (standalone ? ' · geopend als app' : ' · geopend in de browser');
+  let persisted = 'onbekend';
+  try { if (navigator.storage && navigator.storage.persisted) persisted = (await navigator.storage.persisted()) ? 'ja' : 'nee'; } catch (e) { }
+  $('#storageInfo').textContent = 'Scripts staan alleen op dit apparaat, in de opslag van deze app. Beschermd tegen automatisch opruimen: ' + persisted + '.';
+  let hasPrev = false; try { hasPrev = !!(await idbGet('prev')); } catch (e) { }
+  $('#btnUndoRestore').hidden = !hasPrev;
+}
+function settingsChanged() { scheduleSave(); renderSide(); renderBanners(); }
+function parseDuration(s) {
+  s = String(s).trim().replace(',', '.');
+  if (/^\d+(\.\d+)?$/.test(s)) return Number(s) * 60 > 3600 ? Number(s) : Number(s) * 60; // "4.5" = minuten
+  const m = s.match(/^(\d+):([0-5]?\d)$/);
+  return m ? Number(m[1]) * 60 + Number(m[2]) : null;
+}
+async function refreshApp() {
+  try {
+    const regs = await navigator.serviceWorker.getRegistrations();
+    await Promise.all(regs.map(r => r.unregister()));
+    const keys = await caches.keys();
+    await Promise.all(keys.map(k => caches.delete(k)));
+  } catch (e) { }
+  dirty = true; await saveNow();
+  location.reload();
+}
+function bindUI() {
+  $('#settingsBtn').onclick = openSettings;
+  $('#btnCloseSettings').onclick = () => { $('#settings').hidden = true; renderAll(); };
+  $('#settings').addEventListener('click', e => { if (e.target.id === 'settings') { $('#settings').hidden = true; renderAll(); } });
+  $('#setMenuName').addEventListener('input', e => { data.settings.menuName = e.target.value.slice(0, 60); settingsChanged(); });
+  $('#setUserName').addEventListener('input', e => { data.settings.userName = e.target.value.slice(0, 60); settingsChanged(); });
+  $('#setNew').addEventListener('change', e => { data.settings.newDays = clampInt(e.target.value, 0, 365, DEFAULTS.newDays); e.target.value = data.settings.newDays; settingsChanged(); });
+  $('#setWpm').addEventListener('change', e => { data.settings.wpm = clampInt(e.target.value, 60, 300, DEFAULTS.wpm); e.target.value = data.settings.wpm; settingsChanged(); });
+  $('#setReviewed').addEventListener('change', e => { data.settings.showReviewed = e.target.checked; settingsChanged(); });
+  $('#setBackupDays').addEventListener('change', e => { data.settings.backupDays = clampInt(e.target.value, 1, 90, DEFAULTS.backupDays); e.target.value = data.settings.backupDays; settingsChanged(); refreshSettingsInfo(); });
+  $('#setYtChannel').addEventListener('change', e => { data.settings.ytChannel = e.target.value.trim().slice(0, 80); settingsChanged(); });
+  $('#setYtKey').addEventListener('change', e => { data.settings.ytKey = e.target.value.trim().slice(0, 120); settingsChanged(); });
+  $('#calBtn').onclick = () => {
+    const x = getScript($('#calScript').value), sec = parseDuration($('#calTime').value), out = $('#calResult');
+    if (!x) { out.textContent = 'Kies eerst een script met minstens 50 woorden.'; return; }
+    if (!sec || sec < 20) { out.textContent = 'Vul de duur in als minuten:seconden, bijvoorbeeld 4:30.'; return; }
+    const w = countWords(x.text), wpm = clampInt(w / (sec / 60), 60, 300, DEFAULTS.wpm);
+    data.settings.wpm = wpm; $('#setWpm').value = wpm; settingsChanged();
+    out.textContent = 'Nieuwe snelheid: ' + wpm + ' woorden per minuut (' + w + ' woorden in ' + Math.floor(sec / 60) + ':' + String(Math.round(sec % 60)).padStart(2, '0') + ').';
+  };
+  $('#btnBackup').onclick = makeBackup;
+  $('#btnRestore').onclick = () => $('#fileRestore').click();
+  $('#fileRestore').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) restoreFromFile(f); });
+  $('#btnUndoRestore').onclick = undoRestore;
+  $('#btnRefreshApp').onclick = refreshApp;
+}
+
+/* ---------- start ---------- */
+(async function init() {
+  data = await loadData();
+  bindUI();
+  renderAll();
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { }
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+    const had = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.register('sw.js').catch(() => { });
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (had) { updateReady = true; renderBanners(); } });
+  }
+})();
+</script>
+</body>
+</html>
