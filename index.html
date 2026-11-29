@@ -155,7 +155,7 @@ h3{font-size:17px;margin-bottom:6px}
 .actions .left,.actions .right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .stat-line{color:var(--muted);font-size:14px;margin:0}
 .meta-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:var(--muted);font-size:14.5px}
-.script-box{white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;-webkit-overflow-scrolling:touch;min-height:260px;max-height:58vh;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px 22px;line-height:1.65}
+.script-box{position:relative;white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;-webkit-overflow-scrolling:touch;min-height:260px;max-height:58vh;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px 22px;line-height:1.65}
 .size-ctl{display:inline-flex;gap:6px;margin-left:auto}
 
 /* ---------- Statistieken ---------- */
@@ -188,9 +188,9 @@ h3{font-size:17px;margin-bottom:6px}
 .modal-card p{margin:0 0 12px;color:var(--muted)}
 .field{width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 12px;margin-bottom:12px}
 .modal-actions{display:flex;flex-direction:column;gap:8px}
-#settings{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:60;display:flex;align-items:flex-end;justify-content:center}
+#pubSheet,#liveSheet,#settings{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:60;display:flex;align-items:flex-end;justify-content:center}
 .sheet-card{background:var(--bg);width:min(640px,100%);max-height:92vh;max-height:92dvh;border-radius:20px 20px 0 0;display:flex;flex-direction:column}
-@media (min-width:700px){#settings{align-items:center}.sheet-card{border-radius:20px}}
+@media (min-width:700px){#pubSheet,#liveSheet,#settings{align-items:center}.sheet-card{border-radius:20px}}
 .sheet-head{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--line)}
 .sheet-head h2{font-size:20px}
 .sheet-body{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px 18px calc(24px + env(safe-area-inset-bottom))}
@@ -206,6 +206,61 @@ h3{font-size:17px;margin-bottom:6px}
 .steps summary{cursor:pointer;font-weight:650;min-height:44px;display:flex;align-items:center;color:var(--accent)}
 .steps ol{margin:6px 0 10px;padding-left:22px;display:flex;flex-direction:column;gap:10px;font-size:15px}
 .btn-row{display:flex;gap:8px;flex-wrap:wrap}
+.hint.err{color:var(--danger);font-weight:600}
+
+/* ---------- presenteren: cues, retakes, scrollen ---------- */
+.pline{white-space:pre-wrap;padding:2px 0}
+.pline.blank{min-height:.8em}
+.script-box.retake-on .pline:not(.blank){cursor:pointer;border-radius:8px;outline:1px dashed var(--line);outline-offset:2px;margin:2px 0}
+.pline.retake{background:rgba(245,158,11,.18);border-left:5px solid #f59e0b;padding-left:10px;border-radius:6px}
+.cue-band{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:12px 0}
+.cue{display:inline-block;border-radius:999px;padding:2px 14px;font-size:.62em;font-weight:700;letter-spacing:.03em;text-transform:uppercase;background:var(--accent-soft);color:var(--accent);vertical-align:middle}
+.cue.inline{margin:0 6px 0 0}
+.cue.start{background:var(--done-bg);color:var(--done-fg)}
+.cue.end{background:var(--danger-bg);color:var(--danger)}
+.cue.pause,.cue.retake{background:var(--busy-bg);color:var(--busy-fg)}
+.pbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn.big{min-width:120px;min-height:52px;font-size:18px}
+.btn[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg);border-color:transparent;font-weight:650}
+.speed{display:inline-flex;align-items:center;gap:6px}
+.speed-val{min-width:48px;text-align:center;font-weight:650;font-variant-numeric:tabular-nums}
+.retake-item{display:flex;align-items:center;gap:8px;margin:6px 0}
+.retake-go{flex:1;min-width:0;text-align:left;border:1px solid var(--line);border-radius:10px;background:var(--panel);min-height:40px;padding:0 12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rec-preview{width:min(240px,60%);border-radius:14px;margin-top:8px;background:#000;transform:scaleX(-1)}
+.rec-item{margin:8px 0}
+.rec-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.rec-info{flex:1 1 220px;font-size:14px}
+.rec-player{width:100%;max-height:320px;margin-top:6px;border-radius:12px}
+.live-code{font-size:42px;font-weight:800;letter-spacing:.12em;text-align:center;padding:8px 0;font-variant-numeric:tabular-nums}
+.live-peer{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:8px 0}
+#callPanel{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:80;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:12px;width:min(300px,calc(100vw - 32px));box-shadow:0 10px 40px rgba(0,0,0,.3)}
+.call-note{margin:0 0 8px;font-weight:650}
+.call-video{width:100%;border-radius:12px;background:#000;margin-bottom:8px}
+.script-box.lc{scroll-behavior:smooth}
+.cue.media{cursor:pointer;background:var(--accent);color:var(--accent-fg)}
+.cue.media::before{content:"▶ "}
+.media-chip{display:inline-flex;gap:2px;margin:4px 6px 4px 0}
+#mediaOverlay{position:fixed;inset:0;background:#000;z-index:90;display:flex;align-items:center;justify-content:center}
+.media-el{max-width:100%;max-height:100%;object-fit:contain}
+.media-el.audio{width:min(520px,90%)}
+.media-close{position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px;min-height:48px}
+.media-name{position:absolute;left:16px;bottom:calc(12px + env(safe-area-inset-bottom));color:#fff;opacity:.8}
+.script-box.mirror{transform:scaleX(-1)}
+.pprog{height:5px;border-radius:3px;background:var(--line);margin-top:6px;overflow:hidden}
+.pprog>div{height:100%;width:0;background:var(--accent)}
+.pcount{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:140px;font-weight:800;background:rgba(0,0,0,.45);color:#fff;border-radius:20px;pointer-events:none}
+.sigbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;padding:10px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.sigbar .lbl{font-size:13px;color:var(--muted);flex:1 1 100%}
+.sig-panel{display:flex;flex-direction:column;gap:10px;align-items:stretch;margin:6px 0 12px}
+.sig-now{font-size:clamp(34px,8vw,72px);font-weight:800;text-align:center;padding:22px 10px;border-radius:20px;background:var(--panel);border:2px solid var(--line);overflow-wrap:anywhere}
+.sig-now.flash{animation:sigflash 1.2s ease-out}
+@keyframes sigflash{0%,40%{background:var(--accent);color:var(--accent-fg)}100%{background:var(--panel)}}
+.rec-marks{margin:2px 0 6px 4px}
+.cuebar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.cuebar .lbl{font-size:13px;color:var(--muted);margin-right:2px}
+body.focus #side{display:none}
+body.focus #app{grid-template-columns:1fr;grid-template-rows:1fr}
+body.focus .script-box{max-height:calc(100dvh - 270px);min-height:200px}
 </style>
 </head>
 <body>
@@ -215,6 +270,7 @@ h3{font-size:17px;margin-bottom:6px}
     <div id="nav" class="nav"></div>
     <div class="side-foot">
       <div id="backupLine" class="backup-line"></div>
+      <div id="syncLine" class="backup-line" hidden></div>
       <button id="settingsBtn" class="nav-btn"><span aria-hidden="true">⚙︎</span><span>Instellingen</span></button>
     </div>
   </nav>
@@ -241,6 +297,7 @@ h3{font-size:17px;margin-bottom:6px}
       <section class="sec">
         <h3>Lengte van een script</h3>
         <div class="row"><label for="setWpm">Woorden per minuut</label><input id="setWpm" type="number" inputmode="numeric" min="60" max="300"></div>
+        <div class="row"><label for="setCountdown">Aftellen voor het scrollen</label><select id="setCountdown"><option value="0">Uit</option><option value="3">3 seconden</option><option value="5">5 seconden</option><option value="10">10 seconden</option></select></div>
         <p class="hint">De lengte wordt berekend uit het aantal woorden. Kalibreren: kies een script dat je al hebt ingesproken en vul de echte duur in.</p>
         <div class="row"><select id="calScript" aria-label="Script om mee te kalibreren"></select></div>
         <div class="row"><input id="calTime" type="text" inputmode="numeric" placeholder="Echte duur, bijv. 4:30" aria-label="Echte duur"><button id="calBtn" class="btn">Bereken</button></div>
@@ -267,6 +324,50 @@ h3{font-size:17px;margin-bottom:6px}
       </section>
 
       <section class="sec">
+        <h3>Synchroniseren (oude en nieuwe website)</h3>
+        <p class="hint">Verbind deze app met een <strong>privé-repository op GitHub</strong>. Alle websites en apparaten die met dezelfde repository zijn verbonden, houden elkaars scripts bij. Het werkt ook offline: wijzigingen gaan mee zodra je weer internet hebt.</p>
+        <div class="row"><label for="setSyncRepo">Repository</label><input id="setSyncRepo" type="text" class="grow" placeholder="jouwnaam/scripts-data" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
+        <div class="row"><label for="setSyncToken">Sleutel</label><input id="setSyncToken" type="text" class="grow secret" placeholder="github_pat_…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
+        <div class="btn-row">
+          <button id="btnSyncNow" class="btn primary">Verbinden en synchroniseren</button>
+          <button id="btnSyncOff" class="btn" hidden>Verbinding verbreken</button>
+        </div>
+        <p id="syncStatus" class="hint"></p>
+        <details class="steps" id="syncSteps">
+          <summary>Hoe stel ik dit in? (eenmalig, ongeveer 10 minuten)</summary>
+          <ol>
+            <li><strong>Repository maken.</strong> Ga op github.com naar <em>New repository</em>. Noem hem bijvoorbeeld <em>scripts-data</em>, kies <strong>Private</strong> (alleen jij ziet hem) en zet een vinkje bij <em>Add a README file</em>. Tik op <em>Create repository</em>.</li>
+            <li><strong>Sleutel maken.</strong> Tik rechtsboven op je profielfoto, dan <em>Settings</em>, helemaal onderaan <em>Developer settings</em>, dan <em>Personal access tokens</em> en <em>Fine-grained tokens</em>. Tik op <em>Generate new token</em>. Geef hem een naam, kies een verloopdatum (bijvoorbeeld een jaar) en kies bij <em>Repository access</em> “Only select repositories” en dan alleen <em>scripts-data</em>. Open onder <em>Permissions</em> het kopje <em>Repository permissions</em>, zet <strong>Contents</strong> op <em>Read and write</em> en tik op <em>Generate token</em>. Kopieer de sleutel direct: GitHub laat hem maar één keer zien.</li>
+            <li><strong>Hier invullen.</strong> Vul bij Repository je naam en de repository in (jouwnaam/scripts-data), plak de sleutel en tik op <em>Verbinden en synchroniseren</em>.</li>
+            <li><strong>Op de andere website ook.</strong> Open de andere versie van de app (oude of nieuwe), ga naar Instellingen en vul daar <em>precies dezelfde</em> repository en sleutel in. Bij de eerste keer worden de scripts van beide kanten samengevoegd; er wordt niets verwijderd.</li>
+          </ol>
+          <p class="hint">Goed om te weten: de sleutel geeft alleen toegang tot die ene repository en blijft op dit apparaat (hij komt niet in back-ups). Verloopt hij, dan zie je “Sync-fout”: maak dan een nieuwe sleutel en plak die opnieuw. Schrijf je op twee plekken tegelijk aan <em>hetzelfde</em> script, dan blijft de nieuwste tekst staan en de andere komt als kopie met “(conflict)” achter de naam. Een verwijderd script wordt ook op de andere plekken verwijderd. De scripts staan als één bestand (scripts-data.json) in je repository; GitHub bewaart daar ook alle oudere versies van.</p>
+        </details>
+      </section>
+
+      <section class="sec">
+        <h3>YouTube publiceren</h3>
+        <p class="hint">Om een opname of videobestand rechtstreeks op YouTube te zetten. Je logt in met je eigen Google-account; de app krijgt alleen toestemming om video's te uploaden.</p>
+        <div class="row"><label for="setYtClientId">Client-ID</label><input id="setYtClientId" type="text" class="grow" placeholder="…apps.googleusercontent.com" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
+        <details class="steps" id="pubSteps">
+          <summary>Hoe stel ik dit in? (eenmalig, ongeveer 10 minuten)</summary>
+          <ol>
+            <li><strong>Zelfde project.</strong> Ga naar <strong>console.cloud.google.com</strong> en kies het project dat je ook voor de YouTube-sleutel gebruikt (de YouTube Data API v3 staat daar al aan).</li>
+            <li><strong>Toestemmingsscherm.</strong> Ga naar <em>APIs &amp; Services</em>, dan <em>OAuth consent screen</em> (soms heet dit <em>Google Auth Platform</em>). Kies <em>External</em>, vul een appnaam en je e-mailadres in. Voeg bij <em>Test users</em> je eigen Google-account toe en laat de status op <em>Testing</em> staan.</li>
+            <li><strong>Client-ID maken.</strong> Ga naar <em>Credentials</em>, tik op <em>Create credentials</em> en dan <em>OAuth client ID</em>. Kies <em>Web application</em>. Voeg bij <em>Authorized JavaScript origins</em> dit adres toe: <strong id="pubOrigin"></strong> (en het adres van je andere website als je die ook gebruikt). Tik op <em>Create</em> en kopieer de Client-ID.</li>
+            <li><strong>Hier invullen.</strong> Plak de Client-ID hierboven. Open daarna bij Present scripts de Opnames en tik op <em>Publiceren</em>, of kies <em>Ander videobestand publiceren</em>.</li>
+          </ol>
+          <p class="hint">Goed om te weten: in de testmodus moet je na 7 dagen opnieuw toestemming geven. Elke upload kost 1.600 van de 10.000 dagelijkse punten, dus ongeveer 6 uploads per dag. YouTube kan video's van niet-gecontroleerde projecten op “privé” laten staan; ik kon dat niet bevestigen, dus controleer het in YouTube Studio. Daarom staat de zichtbaarheid standaard op Privé.</p>
+        </details>
+      </section>
+
+      <section class="sec">
+        <h3>Live (geavanceerd)</h3>
+        <p class="hint">Voor Live bij Present scripts. Alleen aanpassen als je een eigen PeerJS-server gebruikt. De standaard is een gratis openbare server die apparaten helpt elkaar te vinden; je scripts gaan daar niet doorheen. Bellen werkt het best als de apparaten op hetzelfde wifi-netwerk zitten.</p>
+        <div class="row"><label for="setLiveServer">Live-server</label><input id="setLiveServer" type="text" class="grow" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
+      </section>
+
+      <section class="sec">
         <h3>Back-up</h3>
         <p id="backupInfo" class="hint"></p>
         <div class="row"><label for="setBackupDays">Herinner me na</label><span><input id="setBackupDays" type="number" inputmode="numeric" min="1" max="90"> dagen</span></div>
@@ -290,15 +391,29 @@ h3{font-size:17px;margin-bottom:6px}
   </div>
 </div>
 
+<div id="liveSheet" hidden>
+  <div class="sheet-card" role="dialog" aria-modal="true" aria-label="Live">
+    <div class="sheet-head"><h2>Live verbinden</h2><button id="btnCloseLive" class="btn primary">Klaar</button></div>
+    <div class="sheet-body" id="liveBody"></div>
+  </div>
+</div>
+<div id="pubSheet" hidden>
+  <div class="sheet-card" role="dialog" aria-modal="true" aria-label="Publiceren op YouTube">
+    <div class="sheet-head"><h2>Publiceren op YouTube</h2></div>
+    <div class="sheet-body" id="pubBody"></div>
+  </div>
+</div>
+<div id="callPanel" hidden></div>
+<div id="mediaOverlay" hidden></div>
 <div id="modalRoot" hidden></div>
 
 <script>
 'use strict';
-const APP_VERSION = '2.1';
+const APP_VERSION = '2.7';
 const STATUS = { open: 'Niet behandeld', bezig: 'Bezig', compleet: 'Compleet' };
 const STATUS_ORDER = ['open', 'bezig', 'compleet'];
 const DAY = 864e5;
-const DEFAULTS = { newDays: 7, wpm: 140, showReviewed: false, backupDays: 7, menuName: '', userName: '', ytKey: '', ytChannel: '', presentSize: 24 };
+const DEFAULTS = { newDays: 7, wpm: 140, showReviewed: false, backupDays: 7, menuName: '', userName: '', ytKey: '', ytChannel: '', presentSize: 24, scrollSpeed: 1, syncRepo: '', syncToken: '', liveServer: 'wss://0.peerjs.com/', ytClientId: '', autoSignal: true, mirror: false, countdown: 0 };
 const LS_KEY = 'scripts-data';
 const NAV = [['home', 'Home'], ['scripts', 'Scripts'], ['make', 'Make scripts'], ['present', 'Present scripts'], ['stats', 'Insert statistics']];
 const $ = s => document.querySelector(s);
@@ -309,10 +424,11 @@ let ui = {
   sel: { seriesId: '', scriptId: '', creating: false },
   mkNum: '', mkTitle: '', mkText: '',
   stViews: '', stSubs: '', stAll: false,
-  pres: { id: '', status: '', reviewed: null }
+  pres: { id: '', status: '', reviewed: null },
+  focus: false, retake: false
 };
 let storageOk = true, updateReady = false;
-let saveTimer = null, dirty = false;
+let saveTimer = null, dirty = false, localRev = 0;
 let chipsEl = null, listEl = null;
 
 const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -335,7 +451,8 @@ function h(tag, props, ...kids) {
 }
 function uid() { return (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2, 10); }
 function clampInt(v, min, max, def) { const n = Math.round(Number(v)); return isFinite(n) ? Math.min(max, Math.max(min, n)) : def; }
-function countWords(t) { const m = (t || '').match(/\S+/g); return m ? m.length : 0; }
+function stripCues(t) { return String(t || '').replace(/\[\[.*?\]\]/g, ''); }
+function countWords(t) { const m = stripCues(t).match(/\S+/g); return m ? m.length : 0; }
 function fmtDuration(words) {
   const sec = Math.round(words / data.settings.wpm * 60);
   if (sec < 60) return sec + ' sec';
@@ -386,6 +503,11 @@ async function idbSet(k, v) {
   });
 }
 
+function tombstone(...ids) { const t = Date.now(); for (const id of ids) data.tombstones[id] = t; }
+function keepLocal(old) {
+  data.lastBackup = old.lastBackup; data.syncMeta = old.syncMeta;
+  data.settings.ytKey = old.settings.ytKey; data.settings.syncRepo = old.settings.syncRepo; data.settings.syncToken = old.settings.syncToken;
+}
 function str(v, n) { return String(v == null ? '' : v).slice(0, n); }
 function numOrNull(v) {
   if (v == null || v === '') return null;
@@ -394,7 +516,7 @@ function numOrNull(v) {
 }
 // Maakt van alles wat uit opslag of een back-up komt een geldige, complete structuur (ook van de eerste versie van de app).
 function normalize(d) {
-  const out = { series: [], scripts: [], stats: [], settings: { ...DEFAULTS }, collapsed: {}, lastBackup: null, savedAt: 0 };
+  const out = { series: [], scripts: [], stats: [], settings: { ...DEFAULTS }, collapsed: {}, lastBackup: null, savedAt: 0, tombstones: {}, syncMeta: { lastSync: 0, lastOk: 0 } };
   if (!d || typeof d !== 'object') return out;
   const s = d.settings || {};
   out.settings = {
@@ -406,13 +528,22 @@ function normalize(d) {
     userName: str(s.userName, 60),
     ytKey: str(s.ytKey, 120).trim(),
     ytChannel: str(s.ytChannel, 80).trim(),
-    presentSize: clampInt(s.presentSize, 16, 64, DEFAULTS.presentSize)
+    presentSize: clampInt(s.presentSize, 16, 64, DEFAULTS.presentSize),
+    scrollSpeed: [0.5, 0.75, 1, 1.25, 1.5, 2, 2.5].includes(Number(s.scrollSpeed)) ? Number(s.scrollSpeed) : 1,
+    syncRepo: str(s.syncRepo, 120).trim(),
+    syncToken: str(s.syncToken, 300).trim(),
+    ytClientId: str(s.ytClientId, 120).trim(),
+    mirror: s.mirror === true,
+    countdown: [0, 3, 5, 10].includes(Number(s.countdown)) ? Number(s.countdown) : 0,
+    autoSignal: s.autoSignal !== false,
+    liveServer: /^wss?:\/\/[^\s]+$/i.test(String(s.liveServer || '').trim()) ? String(s.liveServer).trim().slice(0, 200) : DEFAULTS.liveServer
   };
   const ids = new Set();
   for (const x of Array.isArray(d.series) ? d.series : []) {
     if (!x || typeof x.id !== 'string' || ids.has(x.id)) continue;
     ids.add(x.id);
-    out.series.push({ id: x.id, name: str(x.name, 120) || 'Serie', created: Number(x.created) || Date.now() });
+    const cr = Number(x.created) || Date.now();
+    out.series.push({ id: x.id, name: str(x.name, 120) || 'Serie', created: cr, updated: Number(x.updated) || cr });
   }
   const seen = new Set();
   for (const x of Array.isArray(d.scripts) ? d.scripts : []) {
@@ -420,7 +551,7 @@ function normalize(d) {
     seen.add(x.id);
     let sid = x.seriesId;
     if (!ids.has(sid)) {
-      if (!ids.has('rescued')) { ids.add('rescued'); out.series.push({ id: 'rescued', name: 'Hersteld', created: Date.now() }); }
+      if (!ids.has('rescued')) { ids.add('rescued'); out.series.push({ id: 'rescued', name: 'Hersteld', created: 1, updated: 1 }); }
       sid = 'rescued';
     }
     const ep = Number(x.episode);
@@ -455,6 +586,8 @@ function normalize(d) {
   if (d.collapsed && typeof d.collapsed === 'object') for (const k of Object.keys(d.collapsed)) if (d.collapsed[k]) out.collapsed[k] = true;
   out.lastBackup = Number(d.lastBackup) || null;
   out.savedAt = Number(d.savedAt) || 0;
+  if (d.tombstones && typeof d.tombstones === 'object') for (const k of Object.keys(d.tombstones)) { const t = Number(d.tombstones[k]); if (t > 0) out.tombstones[k] = t; }
+  if (d.syncMeta && typeof d.syncMeta === 'object') out.syncMeta = { lastSync: Number(d.syncMeta.lastSync) || 0, lastOk: Number(d.syncMeta.lastOk) || 0 };
   return out;
 }
 
@@ -471,8 +604,8 @@ function setSaveState(s) {
   el.className = 'msg' + (s === 'error' ? ' error' : s === 'saved' ? ' ok' : '');
   el.textContent = s === 'saving' ? 'Opslaan…' : s === 'saved' ? 'Opgeslagen ✓' : s === 'error' ? 'Opslaan mislukt!' : '';
 }
-function scheduleSave() { dirty = true; setSaveState('saving'); clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, 300); }
-function commit() { dirty = true; return saveNow(); }
+function scheduleSave() { dirty = true; localRev++; if (syncOn()) scheduleSync(); setSaveState('saving'); clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, 300); }
+function commit() { dirty = true; localRev++; if (syncOn()) scheduleSync(); return saveNow(); }
 // Slaat alleen op als er iets is gewijzigd. Zo kan een verouderd tabblad nooit nieuwere gegevens overschrijven.
 async function saveNow() {
   clearTimeout(saveTimer);
@@ -525,6 +658,15 @@ function modal({ title, text, input, buttons }) {
   });
 }
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && closeModal) closeModal(null); });
+// Toetsenbord (handig met een Bluetooth-toetsenbord of -pedaal): spatie = start/pauze, pijl omhoog/omlaag = tempo, Home = begin.
+document.addEventListener('keydown', e => {
+  if (ui.view !== 'present' || !P.box || e.metaKey || e.ctrlKey || e.altKey || !$('#modalRoot').hidden) return;
+  const a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(a.tagName)) return;
+  if (e.key === ' ') { e.preventDefault(); P.playing || P.cd ? pPause() : pPlay(); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); pSpeed(1); }
+  else if (e.key === 'ArrowDown') { e.preventDefault(); pSpeed(-1); }
+  else if (e.key === 'Home') { e.preventDefault(); pBeginNow(); }
+});
 const CANCEL = { label: 'Annuleren', value: null };
 
 /* ---------- back-upstatus en meldingen ---------- */
@@ -567,11 +709,15 @@ function renderSide() {
     h('button', { class: 'nav-btn', 'aria-current': ui.view === k ? 'page' : null, onclick: () => go(k) }, label)));
   const bs = backupStatus(); const el = $('#backupLine');
   el.textContent = bs.text; el.className = 'backup-line' + (bs.overdue ? ' overdue' : '');
+  renderSyncLine();
 }
 function go(view) { ui.view = view; renderSide(); renderView(); $('#main').scrollTop = 0; }
 function renderAll() { renderSide(); renderBanners(); renderView(); }
 function renderView() {
-  const fn = { home: viewHome, scripts: viewScripts, make: viewMake, present: viewPresent, stats: viewStats }[ui.view];
+  pStop();
+  if (ui.view !== 'present') { ui.focus = false; recStop(); }
+  document.body.classList.toggle('focus', ui.view === 'present' && ui.focus && !!selScript());
+  const fn = ui.view === 'present' && LIVE.client && LIVE.client.connected ? viewLiveClient : { home: viewHome, scripts: viewScripts, make: viewMake, present: viewPresent, stats: viewStats }[ui.view];
   $('#view').replaceChildren(fn());
 }
 function openInMake(x) { ui.sel = { seriesId: x.seriesId, scriptId: x.id, creating: false }; go('make'); }
@@ -676,6 +822,7 @@ async function deleteStat(e) {
   const c = await modal({ title: 'Regel verwijderen?', text: fmtDate(e.date) + ' · aflevering ' + (e.episode || '–') + ' · ' + fmtNum(e.views) + ' viewers.', buttons: [{ label: 'Verwijderen', value: 'yes', kind: 'danger' }, CANCEL] });
   if (c.action !== 'yes') return;
   data.stats = data.stats.filter(t => t.id !== e.id);
+  tombstone(e.id);
   await commit(); renderAll();
 }
 
@@ -760,11 +907,12 @@ async function seriesMenu(s) {
   const r = await modal({ title: s.name, buttons: [{ label: 'Naam wijzigen', value: 'rename' }, { label: 'Serie verwijderen', value: 'delete', kind: 'danger' }, CANCEL] });
   if (r.action === 'rename') {
     const n = await modal({ title: 'Naam wijzigen', input: { value: s.name }, buttons: [{ label: 'Opslaan', value: 'ok', kind: 'primary' }, CANCEL] });
-    if (n.action === 'ok' && n.value) { s.name = n.value.slice(0, 120); scheduleSave(); renderAll(); }
+    if (n.action === 'ok' && n.value) { s.name = n.value.slice(0, 120); s.updated = Date.now(); scheduleSave(); renderAll(); }
   } else if (r.action === 'delete') {
     const count = data.scripts.filter(x => x.seriesId === s.id).length;
     const c = await modal({ title: 'Serie verwijderen?', text: count ? '“' + s.name + '” en de ' + count + ' scripts erin worden verwijderd. Dit kun je niet ongedaan maken (maak eerst een back-up als je twijfelt).' : '“' + s.name + '” wordt verwijderd.', buttons: [{ label: 'Verwijderen', value: 'yes', kind: 'danger' }, CANCEL] });
     if (c.action !== 'yes') return;
+    tombstone(s.id, ...data.scripts.filter(x => x.seriesId === s.id).map(x => x.id));
     data.scripts = data.scripts.filter(x => x.seriesId !== s.id);
     data.series = data.series.filter(x => x.id !== s.id);
     delete data.collapsed[s.id];
@@ -849,14 +997,33 @@ function makeForm() {
     const c = await modal({ title: 'Script verwijderen?', text: '“' + scriptName(cur) + '” wordt verwijderd. Dit kun je niet ongedaan maken.', buttons: [{ label: 'Verwijderen', value: 'yes', kind: 'danger' }, CANCEL] });
     if (c.action !== 'yes') return;
     data.scripts = data.scripts.filter(t => t.id !== cur.id);
+    tombstone(cur.id);
     ui.sel.scriptId = ''; scheduleSave(); renderAll();
   } }, 'Verwijderen');
 
+  const insertCue = label => {
+    const a = ta.selectionStart == null ? ta.value.length : ta.selectionStart, b = ta.selectionEnd == null ? a : ta.selectionEnd;
+    const before = ta.value.slice(0, a), after = ta.value.slice(b);
+    const ins = (before && !before.endsWith('\n') ? '\n' : '') + '[[' + label + ']]' + (after.startsWith('\n') ? '' : '\n');
+    ta.value = before + ins + after;
+    const pos = (before + ins).length; ta.focus(); try { ta.setSelectionRange(pos, pos); } catch (e) { }
+    ta.dispatchEvent(new Event('input'));
+  };
+  const mediaCue = async () => {
+    const list = await mediaList();
+    if (!list.length) { await modal({ title: 'Nog geen media', text: 'Voeg eerst een plaatje, filmpje of geluid toe bij Present scripts, onder Media.', buttons: [{ label: 'OK', value: 'ok', kind: 'primary' }] }); return; }
+    const r = await modal({ title: 'Welke media?', text: 'Typ de naam: ' + list.map(m => m.name).join(', '), input: { value: list[0].name }, buttons: [{ label: 'Invoegen', value: 'ok', kind: 'primary' }, CANCEL] });
+    if (r.action === 'ok' && r.value) { ta.focus(); insertCue('Media: ' + r.value); }
+  };
+  const cuebar = h('div', { class: 'cuebar' }, h('span', { class: 'lbl' }, 'Cue invoegen:'),
+    ['Interview start', 'Interview einde', 'Pauze', 'Media stop'].map(l => h('button', { class: 'btn small', type: 'button', onclick: () => insertCue(l) }, l)),
+    h('button', { class: 'btn small', type: 'button', id: 'cueMedia', onclick: mediaCue }, 'Media…'));
   const form = h('div', { class: 'stack', style: 'margin-top:14px' },
     h('div', { class: 'row2' },
       h('div', null, h('label', { class: 'field-label', for: 'mkNum' }, 'Nr.'), num),
       h('div', null, h('label', { class: 'field-label', for: 'mkTitle' }, 'Videonaam'), title)),
     h('p', { class: 'msg', id: 'mkErr', 'aria-live': 'polite' }),
+    cuebar,
     ta,
     h('p', { class: 'stat-line', id: 'mkStats' }),
     h('div', { class: 'actions' }, h('div', { class: 'left' }, save, h('span', { class: 'msg', id: 'mkState', 'aria-live': 'polite' })), h('div', { class: 'right' }, del)));
@@ -865,53 +1032,223 @@ function makeForm() {
 }
 
 /* ---------- scherm: Present scripts ---------- */
+const P = { cd: 0, skipCd: false, cues: null, raf: 0, playing: false, pos: 0, last: 0, elapsed: 0, box: null, lock: null };
+const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 2, 2.5];
+const RETAKE_RE = /^\s*\[\[\s*retake\s*\]\]\s?/i;
+function fmtClock(sec) { sec = Math.max(0, Math.round(sec)); return Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0'); }
+function cueKind(label) {
+  const l = String(label).toLowerCase();
+  if (/^media:/.test(l)) return 'media';
+  if (/retake/.test(l)) return 'retake';
+  if (/(einde|end|stop)/.test(l)) return 'end';
+  if (/(start|begin)/.test(l)) return 'start';
+  if (/pauze|pause/.test(l)) return 'pause';
+  return 'other';
+}
+function scriptLines(text) { return String(text || '').split('\n'); }
+// Bouwt het script op voor het scherm: elke regel een blok, cues als gekleurde labels.
+function buildScriptDom(x) {
+  const frag = document.createDocumentFragment();
+  scriptLines(x.text).forEach((ln, i) => {
+    const parts = ln.replace(RETAKE_RE, '').split(/(\[\[.*?\]\])/);
+    const cueOf = p => { const m = p.match(/^\[\[(.*)\]\]$/); return m ? m[1].trim() || '…' : null; };
+    const cues = parts.map(cueOf).filter(c => c !== null);
+    const plain = stripCues(ln).trim();
+    let el;
+    if (!plain && cues.length) el = h('div', { class: 'cue-band', 'data-line': i }, cues.map(c => h('span', { class: 'cue ' + cueKind(c) }, c)));
+    else if (!plain) el = h('div', { class: 'pline blank', 'data-line': i }, ' ');
+    else el = h('div', { class: 'pline' + (RETAKE_RE.test(ln) ? ' retake' : ''), 'data-line': i },
+      parts.map(p => { const c = cueOf(p); return c !== null ? h('span', { class: 'cue inline ' + cueKind(c) }, c) : p; }));
+    frag.append(el);
+  });
+  return frag;
+}
+function refillScript() {
+  const box = $('#presText'), x = selScript(); if (!box || !x) return;
+  const st = box.scrollTop;
+  box.replaceChildren(x.text.trim() ? buildScriptDom(x) : h('span', { class: 'muted' }, 'Dit script is nog leeg.'));
+  box.scrollTop = st;
+  renderRetakes();
+}
+function toggleRetake(i) {
+  const x = selScript(); if (!x) return;
+  const lines = scriptLines(x.text); if (i < 0 || i >= lines.length) return;
+  lines[i] = RETAKE_RE.test(lines[i]) ? lines[i].replace(RETAKE_RE, '') : '[[retake]] ' + lines[i];
+  x.text = lines.join('\n'); x.updated = Date.now(); scheduleSave();
+  refillScript(); liveSendScript();
+}
+function jumpTo(i) {
+  const box = $('#presText'), el = box && box.querySelector('[data-line="' + i + '"]');
+  if (!el) return;
+  pPause(); box.scrollTop = Math.max(0, el.offsetTop - 24);
+}
+function renderRetakes() {
+  const wrap = $('#pRetakes'); if (!wrap) return;
+  const x = selScript(); const items = [];
+  if (x) scriptLines(x.text).forEach((ln, i) => { if (RETAKE_RE.test(ln)) items.push([i, stripCues(ln).trim().slice(0, 70)]); });
+  const c = $('#pRetakeCount'); if (c) c.textContent = items.length;
+  wrap.replaceChildren(...(items.length ? items.map(([i, snip]) => h('div', { class: 'retake-item' },
+    h('button', { class: 'retake-go', onclick: () => jumpTo(i) }, snip || '(lege regel)'),
+    h('button', { class: 'btn small', 'aria-label': 'Retake gedaan', onclick: () => toggleRetake(i) }, '✓ Gedaan')))
+    : [h('p', { class: 'hint' }, 'Geen retakes. Zet de retake-modus aan en tik op een regel die je opnieuw wilt doen.')]));
+}
+function setPMsg(t) { const m = $('#pMsg'); if (m) m.textContent = t || ''; }
+function pTime() {
+  const t = $('#pTime'); if (!t) return;
+  const x = selScript(), w = x ? countWords(x.text) : 0;
+  t.textContent = fmtClock(P.elapsed) + (w ? ' / ± ' + fmtClock(w / data.settings.wpm * 60) : '');
+  const bar = $('#pBar'), bx = P.box;
+  if (bar && bx) { const max = bx.scrollHeight - bx.clientHeight; bar.style.width = (max > 0 ? Math.min(100, bx.scrollTop / max * 100) : 0) + '%'; }
+}
+function pLabel() { const b = $('#pPlay'); if (b) b.textContent = P.playing ? '⏸ Pauze' : (P.elapsed > 0 ? '▶ Verder' : '▶ Start'); }
+async function pWake(on) {
+  try {
+    if (on && navigator.wakeLock && !P.lock) P.lock = await navigator.wakeLock.request('screen');
+    else if (!on && P.lock) { const l = P.lock; P.lock = null; await l.release(); }
+  } catch (e) { P.lock = null; }
+}
+// Aftellen (3-2-1) voordat het scrollen begint; tik nogmaals op Start om het af te breken.
+function pCdStop() { if (P.cd) { clearInterval(P.cd); P.cd = 0; } const o = $('#pCount'); if (o) o.remove(); }
+function pCountdown(n) {
+  const wrap = P.box && P.box.parentElement; if (!wrap) return;
+  const o = h('div', { id: 'pCount', class: 'pcount', 'aria-live': 'assertive' }, String(n)); wrap.append(o);
+  const b = $('#pPlay'); if (b) b.textContent = '⏸ Stop aftellen';
+  P.cd = setInterval(() => {
+    n--;
+    if (n > 0) { o.textContent = String(n); return; }
+    pCdStop(); P.skipCd = true; pPlay(); P.skipCd = false;
+  }, 1000);
+}
+function pPlay() {
+  const box = P.box, x = selScript(); if (!box || !x) return;
+  if (P.cd) { pCdStop(); pLabel(); return; }
+  if (!P.skipCd && data.settings.countdown > 0 && P.elapsed === 0 && box.scrollHeight > box.clientHeight) { pCountdown(data.settings.countdown); return; }
+  const max = box.scrollHeight - box.clientHeight;
+  if (max <= 0) { setPMsg('Het script past op het scherm; scrollen is niet nodig.'); return; }
+  if (box.scrollTop >= max - 1) { box.scrollTop = 0; P.elapsed = 0; }
+  setPMsg('');
+  P.cues = [...box.querySelectorAll('.cue-band')].map(el => ({ el, label: [...el.querySelectorAll('.cue')].map(c => c.textContent).join(' + '), fired: box.scrollTop > 0 && el.offsetTop < box.scrollTop + box.clientHeight * 0.4 }));
+  P.pos = box.scrollTop; P.last = performance.now(); P.playing = true; pLabel(); pWake(true);
+  P.raf = requestAnimationFrame(pTick);
+  liveState(true);
+}
+// Het tempo volgt je woorden-per-minuut: op 1× is het script precies aan het einde als de geschatte duur om is.
+function pTick(now) {
+  if (!P.playing || !P.box) return;
+  const box = P.box, x = selScript();
+  const dt = Math.min(0.1, (now - P.last) / 1000); P.last = now;
+  const max = box.scrollHeight - box.clientHeight;
+  const dur = Math.max(10, countWords(x ? x.text : '') / data.settings.wpm * 60);
+  P.pos = Math.min(max, P.pos + (max / dur) * data.settings.scrollSpeed * dt);
+  box.scrollTop = P.pos; P.elapsed += dt; pTime(); liveState();
+  if (P.cues && data.settings.autoSignal && hasMixer()) {
+    const th = box.scrollTop + box.clientHeight * 0.4;
+    for (const c of P.cues) if (!c.fired && c.el.offsetTop <= th) { c.fired = true; sendSignal(c.label, true); }
+  }
+  if (P.pos >= max - 0.5) { pPause(); setPMsg('Einde van het script.'); return; }
+  P.raf = requestAnimationFrame(pTick);
+}
+function pPause() { pCdStop(); if (P.playing) { P.playing = false; cancelAnimationFrame(P.raf); pWake(false); } pLabel(); liveState(true); }
+function pStop() { pCdStop(); P.playing = false; cancelAnimationFrame(P.raf); P.box = null; pWake(false); }
+function pSpeed(dir) {
+  let i = SPEEDS.indexOf(data.settings.scrollSpeed); if (i < 0) i = 2;
+  i = Math.min(SPEEDS.length - 1, Math.max(0, i + dir));
+  data.settings.scrollSpeed = SPEEDS[i];
+  const l = $('#pSpeed'); if (l) l.textContent = String(SPEEDS[i]).replace('.', ',') + '×';
+  scheduleSave(); liveState(true);
+}
 function viewPresent() {
-  const box = h('div', { class: 'view' }, h('h1', { class: 'page-title' }, 'Present scripts'));
-  box.append(h('div', { class: 'stack' }, seriesPicker(false), h('div', { id: 'epWrap' }, episodePicker(false, 'Kies een aflevering'))));
+  pStop();
   const x = selScript();
+  const focus = ui.focus && !!x;
+  const box = h('div', { class: 'view' });
+  if (!focus) {
+    box.append(h('div', { class: 'title-row' }, h('h1', { class: 'page-title' }, 'Present scripts'), liveBtn()));
+    box.append(h('div', { class: 'stack' }, seriesPicker(false), h('div', { id: 'epWrap' }, episodePicker(false, 'Kies een aflevering'))));
+  }
   if (!x) {
     box.append(h('p', { class: 'hint' }, data.scripts.length ? 'Kies een serie en een aflevering om het script te lezen.' : 'Je hebt nog geen scripts. Ga naar Make scripts om er een te schrijven.'));
     return box;
   }
   if (ui.pres.id !== x.id) ui.pres = { id: x.id, status: '', reviewed: null };
+  P.elapsed = 0;
   const words = countWords(x.text);
-  const textBox = h('div', { class: 'script-box', id: 'presText', style: 'font-size:' + data.settings.presentSize + 'px' },
-    x.text.trim() ? x.text : h('span', { class: 'muted' }, 'Dit script is nog leeg.'));
-  const sizeBtn = (label, delta, aria) => h('button', { class: 'btn small', 'aria-label': aria, onclick: () => {
-    data.settings.presentSize = clampInt(data.settings.presentSize + delta, 16, 64, 24);
-    textBox.style.fontSize = data.settings.presentSize + 'px'; scheduleSave();
-  } }, label);
-  box.append(h('div', { class: 'meta-line', style: 'margin-top:14px' },
+  const textBox = h('div', { class: 'script-box' + (ui.retake ? ' retake-on' : '') + (data.settings.mirror ? ' mirror' : ''), id: 'presText', style: 'font-size:' + data.settings.presentSize + 'px' });
+  P.box = textBox;
+  textBox.replaceChildren(x.text.trim() ? buildScriptDom(x) : h('span', { class: 'muted' }, 'Dit script is nog leeg.'));
+  textBox.addEventListener('click', async e => {
+    const cue = e.target.closest('.cue');
+    if (cue && !ui.retake) { if (await cueClick(cue.textContent)) return; if (hasMixer()) { sendSignal(cue.textContent); return; } }
+    if (!ui.retake) return;
+    const el = e.target.closest('.pline');
+    if (el && !el.classList.contains('blank')) toggleRetake(Number(el.dataset.line));
+  });
+  textBox.addEventListener('touchstart', () => pPause(), { passive: true });
+  textBox.addEventListener('wheel', () => pPause(), { passive: true });
+  textBox.addEventListener('scroll', () => { if (!P.playing) liveState(); }, { passive: true });
+
+  const sizeBtn = (label, delta, aria) => h('button', { class: 'btn small', 'aria-label': aria, onclick: () => sizeStep(delta) }, label);
+  if (focus) box.append(h('h1', { class: 'page-title', style: 'font-size:22px;margin-bottom:8px' }, scriptName(x)));
+  box.append(h('div', { class: 'meta-line', style: focus ? '' : 'margin-top:14px' },
     h('span', null, 'Aflevering ' + x.episode + ' · ' + (words ? '± ' + fmtDuration(words) : 'Nog leeg')),
     h('span', { class: 'pill-static ' + x.status }, STATUS[x.status]),
     isNew(x) ? h('span', { class: 'badge-new' }, 'Nieuw') : null,
     data.settings.showReviewed && x.reviewed ? h('span', { class: 'badge-rev' }, '✓ Reviewd') : null,
     h('span', { class: 'size-ctl' }, sizeBtn('A−', -2, 'Kleinere letters'), sizeBtn('A+', 2, 'Grotere letters'))));
-  box.append(h('div', { style: 'margin-top:10px' }, textBox));
+  box.append(h('div', { style: 'margin-top:10px;position:relative' }, textBox, h('div', { class: 'pprog', 'aria-hidden': 'true' }, h('div', { id: 'pBar' }))));
 
-  const stSel = h('select', { class: 'pill-sel', 'aria-label': 'Nieuwe status' },
-    h('option', { value: '', disabled: true }, 'Nieuwe status'), STATUS_ORDER.map(k => h('option', { value: k }, STATUS[k])));
-  stSel.value = ui.pres.status;
-  stSel.addEventListener('change', () => { ui.pres.status = stSel.value; });
-  let rev = null;
-  if (data.settings.showReviewed) {
-    const cb = h('input', { type: 'checkbox', checked: ui.pres.reviewed === null ? x.reviewed : ui.pres.reviewed, 'aria-label': 'Reviewd' });
-    cb.addEventListener('change', () => { ui.pres.reviewed = cb.checked; });
-    rev = h('label', { class: 'rev' }, cb, 'Reviewd');
+  const retakeBtn = h('button', { class: 'btn', id: 'pRetake', 'aria-pressed': String(ui.retake), onclick: () => {
+    ui.retake = !ui.retake; retakeBtn.setAttribute('aria-pressed', String(ui.retake)); textBox.classList.toggle('retake-on', ui.retake);
+  } }, 'Retake-modus');
+  box.append(h('div', { class: 'pbar' },
+    h('button', { class: 'btn', id: 'pBegin', 'aria-label': 'Naar het begin', onclick: pBeginNow }, '⏮'),
+    h('button', { class: 'btn primary big', id: 'pPlay', onclick: () => (P.playing ? pPause() : pPlay()) }, '▶ Start'),
+    h('span', { class: 'speed' },
+      h('button', { class: 'btn', id: 'pSlower', 'aria-label': 'Langzamer', onclick: () => pSpeed(-1) }, '−'),
+      h('span', { id: 'pSpeed', class: 'speed-val' }, String(data.settings.scrollSpeed).replace('.', ',') + '×'),
+      h('button', { class: 'btn', id: 'pFaster', 'aria-label': 'Sneller', onclick: () => pSpeed(1) }, '+')),
+    retakeBtn,
+    h('button', { class: 'btn', id: 'pMirror', 'aria-pressed': String(data.settings.mirror), title: 'Spiegelt de tekst, voor een teleprompter-glas', onclick: e => { data.settings.mirror = !data.settings.mirror; textBox.classList.toggle('mirror', data.settings.mirror); e.currentTarget.setAttribute('aria-pressed', String(data.settings.mirror)); scheduleSave(); } }, 'Spiegel'),
+    h('button', { class: 'btn', id: 'pFocus', onclick: () => { ui.focus = !ui.focus; renderView(); } }, focus ? '✕ Sluiten' : 'Volledig scherm'),
+    recButtons(),
+    h('span', { id: 'pTime', class: 'muted', style: 'margin-left:auto;font-variant-numeric:tabular-nums' })));
+  box.append(h('div', { id: 'sigWrap' }, sigBar()));
+  box.append(h('p', { class: 'msg', id: 'pMsg', 'aria-live': 'polite' }));
+  box.append(recPreview());
+  box.append(h('p', { id: 'pRecMsg', class: 'hint', 'aria-live': 'polite' }));
+  box.append(h('details', { class: 'steps retakes' }, h('summary', null, 'Retakes (', h('span', { id: 'pRetakeCount' }, '0'), ')'), h('div', { id: 'pRetakes' })));
+  box.append(mediaBox());
+  box.append(h('details', { class: 'steps retakes', id: 'recsBox' }, h('summary', null, 'Opnames (', h('span', { id: 'pRecCount' }, '0'), ')'), h('div', { id: 'pRecs' }),
+    h('p', { class: 'hint' }, 'Opnames staan alleen op dit apparaat: ze zitten niet in de back-up en worden niet gesynchroniseerd. Tik op Bewaren en kies “Bewaar in Bestanden” om een opname te bewaren. Met “Markeer” tijdens het opnemen zie je hier waar je later moet knippen.'),
+    h('button', { class: 'btn small', id: 'pubOther', onclick: pubPickFile }, 'Ander videobestand publiceren…')));
+
+  if (!focus) {
+    const stSel = h('select', { class: 'pill-sel', 'aria-label': 'Nieuwe status' },
+      h('option', { value: '', disabled: true }, 'Nieuwe status'), STATUS_ORDER.map(k => h('option', { value: k }, STATUS[k])));
+    stSel.value = ui.pres.status;
+    stSel.addEventListener('change', () => { ui.pres.status = stSel.value; });
+    let rev = null;
+    if (data.settings.showReviewed) {
+      const cb = h('input', { type: 'checkbox', checked: ui.pres.reviewed === null ? x.reviewed : ui.pres.reviewed, 'aria-label': 'Reviewd' });
+      cb.addEventListener('change', () => { ui.pres.reviewed = cb.checked; });
+      rev = h('label', { class: 'rev' }, cb, 'Reviewd');
+    }
+    const msg = h('span', { class: 'msg', id: 'presMsg', 'aria-live': 'polite' });
+    const save = h('button', { class: 'btn save', id: 'presSave', onclick: async () => {
+      const cur = selScript(); if (!cur) return;
+      let changed = false;
+      if (ui.pres.status && ui.pres.status !== cur.status) { cur.status = ui.pres.status; changed = true; }
+      if (ui.pres.reviewed !== null && ui.pres.reviewed !== cur.reviewed) { cur.reviewed = ui.pres.reviewed; changed = true; }
+      if (!changed) { msg.className = 'msg'; msg.textContent = 'Niets gewijzigd.'; return; }
+      cur.updated = Date.now(); ui.pres.status = ''; ui.pres.reviewed = null;
+      await commit(); renderSide(); renderView();
+      const m = $('#presMsg'); if (m) { m.className = 'msg ok'; m.textContent = 'Opgeslagen ✓'; }
+    } }, 'Opslaan');
+    box.append(h('div', { class: 'actions', style: 'margin-top:14px' },
+      h('div', { class: 'left' }, save, msg),
+      h('div', { class: 'right' }, rev, h('span', { class: 'pill-wrap pending' }, stSel))));
   }
-  const msg = h('span', { class: 'msg', id: 'presMsg', 'aria-live': 'polite' });
-  const save = h('button', { class: 'btn save', id: 'presSave', onclick: async () => {
-    let changed = false;
-    if (ui.pres.status && ui.pres.status !== x.status) { x.status = ui.pres.status; changed = true; }
-    if (ui.pres.reviewed !== null && ui.pres.reviewed !== x.reviewed) { x.reviewed = ui.pres.reviewed; changed = true; }
-    if (!changed) { msg.className = 'msg'; msg.textContent = 'Niets gewijzigd.'; return; }
-    x.updated = Date.now(); ui.pres.status = ''; ui.pres.reviewed = null;
-    await commit(); renderSide(); renderView();
-    const m = $('#presMsg'); if (m) { m.className = 'msg ok'; m.textContent = 'Opgeslagen ✓'; }
-  } }, 'Opslaan');
-  box.append(h('div', { class: 'actions', style: 'margin-top:14px' },
-    h('div', { class: 'left' }, save, msg),
-    h('div', { class: 'right' }, rev, h('span', { class: 'pill-wrap pending' }, stSel))));
+  queueMicrotask(() => { renderRetakes(); renderRecs(); renderMedia(); pTime(); pLabel(); recLabel(); liveSendScript(); liveState(true); });
   return box;
 }
 
@@ -1027,6 +1364,932 @@ async function syncYouTube() {
   finally { btn.disabled = false; }
 }
 
+/*PUB*//* ---------- publiceren op YouTube ---------- */
+// Upload via de officiële YouTube API met jouw eigen Google-inlog. Standaard als "Privé", zodat je het eerst zelf kunt nakijken.
+const PUB = { token: '', exp: 0, xhr: null, busy: false };
+function loadGis() {
+  if (window.google && google.accounts && google.accounts.oauth2) return Promise.resolve();
+  return new Promise((res, rej) => {
+    const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true;
+    s.onload = res; s.onerror = () => rej(new Error('Google-inloggen kon niet geladen worden. Controleer je internet.'));
+    document.head.append(s);
+  });
+}
+function pubGetToken() {
+  return new Promise((res, rej) => {
+    if (PUB.token && Date.now() < PUB.exp - 60000) return res(PUB.token);
+    const id = data.settings.ytClientId;
+    if (!id) return rej(new Error('Vul eerst je Client-ID in bij Instellingen → YouTube publiceren.'));
+    if (!(window.google && google.accounts && google.accounts.oauth2)) return rej(new Error('Google-inloggen is nog niet geladen. Wacht even en probeer opnieuw.'));
+    const tc = google.accounts.oauth2.initTokenClient({
+      client_id: id, scope: 'https://www.googleapis.com/auth/youtube.upload',
+      callback: r => { if (r && r.access_token) { PUB.token = r.access_token; PUB.exp = Date.now() + (Number(r.expires_in) || 3600) * 1000; res(PUB.token); } else rej(new Error('Inloggen mislukt' + (r && r.error ? ' (' + r.error + ')' : '') + '. Staat je account bij de testgebruikers?')); },
+      error_callback: e => rej(new Error(e && e.type === 'popup_closed' ? 'Inloggen is geannuleerd.' : 'Inloggen mislukt. Sta pop-ups toe voor deze website en probeer opnieuw.'))
+    });
+    tc.requestAccessToken();
+  });
+}
+function pubErr(status, j) {
+  const m = j && j.error && j.error.message ? String(j.error.message) : '', reason = j && j.error && j.error.errors && j.error.errors[0] ? j.error.errors[0].reason : '';
+  if (status === 401) { PUB.token = ''; return 'De inlog is verlopen. Probeer het opnieuw.'; }
+  if (reason === 'quotaExceeded' || reason === 'uploadLimitExceeded') return 'Het uploadlimiet van YouTube voor vandaag is bereikt. Probeer het morgen opnieuw.';
+  if (status === 403) return 'YouTube weigerde de upload' + (m ? ': ' + m : '') + '. Controleer of je Google-account bij de testgebruikers staat en of de YouTube Data API aanstaat.';
+  return 'YouTube gaf een fout (' + status + ')' + (m ? ': ' + m : '') + '.';
+}
+async function pubUpload(blob, meta, onProgress) {
+  const token = await pubGetToken();
+  let init;
+  try {
+    init = await fetch('https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json; charset=UTF-8', 'X-Upload-Content-Length': String(blob.size), 'X-Upload-Content-Type': blob.type || 'video/mp4' },
+      body: JSON.stringify({ snippet: { title: meta.title, description: meta.description, categoryId: '22' }, status: { privacyStatus: meta.privacy, selfDeclaredMadeForKids: false } })
+    });
+  } catch (e) { throw new Error('Geen verbinding met YouTube. Controleer je internet.'); }
+  if (!init.ok) { let j = null; try { j = await init.json(); } catch (e) { } throw new Error(pubErr(init.status, j)); }
+  const url = init.headers.get('Location'); if (!url) throw new Error('YouTube gaf geen uploadadres terug.');
+  return new Promise((res, rej) => {
+    const x = PUB.xhr = new XMLHttpRequest();
+    x.open('PUT', url); x.setRequestHeader('Content-Type', blob.type || 'video/mp4');
+    x.upload.onprogress = e => { if (e.lengthComputable) onProgress(e.loaded / e.total); };
+    x.onload = () => {
+      let j = null; try { j = JSON.parse(x.responseText); } catch (e) { }
+      if (x.status >= 200 && x.status < 300 && j && j.id) res(j); else rej(new Error(pubErr(x.status, j)));
+    };
+    x.onerror = () => rej(new Error('De upload werd onderbroken (internet?). Probeer het opnieuw.'));
+    x.onabort = () => rej(new Error('Upload geannuleerd.'));
+    x.send(blob);
+  });
+}
+function pubPickFile() {
+  const inp = h('input', { type: 'file', accept: 'video/*', hidden: true }); document.body.append(inp);
+  inp.addEventListener('change', () => { const f = inp.files[0]; inp.remove(); if (f) { const x = selScript(); openPublish({ blob: f, name: f.name, scriptId: x ? x.id : '' }); } });
+  inp.click();
+}
+function closePublish() { if (PUB.busy) return; $('#pubSheet').hidden = true; $('#pubBody').replaceChildren(); }
+function openPublish(job) {
+  const sh = $('#pubSheet'), body = $('#pubBody'), x = getScript(job.scriptId);
+  loadGis().catch(() => { });
+  const title = h('input', { id: 'pubTitle', type: 'text', class: 'grow', maxlength: '100', value: x ? scriptName(x) : str(job.name.replace(/\.[^.]+$/, ''), 100), autocomplete: 'off', 'aria-label': 'Titel' });
+  const desc = h('textarea', { id: 'pubDesc', class: 'mk-text', style: 'min-height:110px;height:110px', placeholder: 'Beschrijving (mag leeg)', 'aria-label': 'Beschrijving' });
+  const priv = h('select', { id: 'pubPrivacy', 'aria-label': 'Zichtbaarheid' }, [['private', 'Privé (alleen jij)'], ['unlisted', 'Niet vermeld (met link)'], ['public', 'Openbaar']].map(([v, l]) => h('option', { value: v }, l)));
+  const msg = h('p', { id: 'pubMsg', class: 'hint', 'aria-live': 'polite' });
+  const prog = h('progress', { id: 'pubProg', max: '1', value: '0', hidden: true, style: 'width:100%' });
+  const go = h('button', { class: 'btn primary', id: 'pubGo' }, 'Uploaden');
+  const cancel = h('button', { class: 'btn', id: 'pubCancel', onclick: () => { if (PUB.busy && PUB.xhr) PUB.xhr.abort(); else closePublish(); } }, 'Annuleren');
+  const say = (t, bad) => { msg.textContent = t; msg.className = 'hint' + (bad ? ' err' : ''); };
+  go.onclick = async () => {
+    if (PUB.busy) return;
+    if (!data.settings.ytClientId) { say('Vul eerst je Client-ID in bij Instellingen → YouTube publiceren.', true); return; }
+    if (!title.value.trim()) { say('Geef de video een titel.', true); return; }
+    PUB.busy = true; go.disabled = true; prog.hidden = false; prog.value = 0; say('Inloggen bij Google…');
+    try {
+      const j = await pubUpload(job.blob, { title: title.value.trim().slice(0, 100), description: desc.value.slice(0, 4900), privacy: priv.value }, f => { prog.value = f; say('Uploaden… ' + Math.round(f * 100) + '%'); });
+      prog.value = 1;
+      const link = 'https://youtu.be/' + j.id;
+      msg.className = 'hint'; msg.replaceChildren('Klaar ✓ ', h('a', { href: link, target: '_blank', rel: 'noopener' }, link), '. YouTube verwerkt de video nog even.');
+      const cur = getScript(job.scriptId);
+      if (cur) { cur.videoId = j.id; cur.updated = Date.now(); await commit(); renderSide(); }
+      cancel.textContent = 'Sluiten';
+    } catch (e) { say(e.message || String(e), true); go.disabled = false; prog.hidden = true; }
+    PUB.busy = false;
+  };
+  const needId = !data.settings.ytClientId;
+  body.replaceChildren(
+    h('p', { class: 'hint' }, job.name + ' · ' + fmtSize(job.blob.size)),
+    needId ? h('p', { class: 'hint err' }, 'Je hebt nog geen Client-ID ingevuld. Stel dat eenmalig in bij Instellingen → YouTube publiceren.') : null,
+    h('div', { class: 'row' }, h('label', { for: 'pubTitle' }, 'Titel'), title), desc,
+    h('div', { class: 'row', style: 'margin-top:10px' }, h('label', { for: 'pubPrivacy' }, 'Zichtbaarheid'), priv),
+    prog, msg, h('div', { class: 'btn-row' }, go, cancel),
+    needId ? h('button', { class: 'btn small', id: 'pubSettings', onclick: () => { closePublish(); openSettings(); const d = $('#pubSteps'); if (d) d.open = true; } }, 'Open instellingen en uitleg') : null,
+    h('p', { class: 'hint' }, 'Na het uploaden wordt de YouTube-link bij dit script bewaard, zodat Insert statistics de cijfers kan ophalen.'));
+  sh.hidden = false;
+}
+/*MEDIA*//* ---------- media (plaatje, filmpje of geluid) met één tik tonen ---------- */
+// Dit werkt zonder mixer: het beeld verschijnt schermvullend op dit apparaat. Media staat alleen op dit apparaat.
+const MEDIA = { url: '' };
+async function mediaList() { try { return (await idbGet('mediameta')) || []; } catch (e) { return []; } }
+async function mediaAdd(files) {
+  const list = await mediaList(); let added = 0;
+  for (const f of files) {
+    if (!/^(image|video|audio)\//.test(f.type)) continue;
+    const id = uid();
+    try { await idbSet('media:' + id, f); } catch (e) { const m = $('#pMediaMsg'); if (m) { m.textContent = 'Bewaren mislukt (opslag vol?).'; m.className = 'hint err'; } continue; }
+    list.push({ id, name: str(f.name.replace(/\.[^.]+$/, ''), 40) || 'Media', type: f.type, size: f.size }); added++;
+  }
+  if (added) await idbSet('mediameta', list);
+  renderMedia();
+}
+async function mediaShow(m) {
+  const blob = await idbGet('media:' + m.id); if (!blob) return;
+  mediaHide();
+  const url = MEDIA.url = URL.createObjectURL(blob);
+  const kind = m.type.split('/')[0];
+  const el = kind === 'image' ? h('img', { src: url, alt: m.name, class: 'media-el' })
+    : h(kind, { src: url, controls: true, autoplay: true, playsinline: true, class: 'media-el' + (kind === 'audio' ? ' audio' : '') });
+  const ov = $('#mediaOverlay');
+  ov.replaceChildren(el, h('button', { class: 'btn media-close', id: 'mediaClose', 'aria-label': 'Sluiten', onclick: mediaHide }, '✕ Sluiten'), h('div', { class: 'media-name' }, m.name));
+  ov.hidden = false;
+  if (el.play) el.play().catch(() => { });
+}
+function mediaHide() {
+  const ov = $('#mediaOverlay'); if (!ov) return;
+  ov.querySelectorAll('video,audio').forEach(v => { try { v.pause(); } catch (e) { } });
+  ov.hidden = true; ov.replaceChildren();
+  if (MEDIA.url) { URL.revokeObjectURL(MEDIA.url); MEDIA.url = ''; }
+}
+async function mediaByName(name) {
+  const n = String(name).trim().toLowerCase(), list = await mediaList();
+  return list.find(m => m.name.toLowerCase() === n) || list.find(m => m.name.toLowerCase().includes(n));
+}
+// Een cue in het script: [[Media: naam]] toont dat bestand, [[Media stop]] sluit het weer.
+async function cueClick(label) {
+  const mm = /^media:\s*(.+)$/i.exec(label.trim());
+  if (mm) { const m = await mediaByName(mm[1]); if (m) mediaShow(m); else setPMsg('Media “' + mm[1] + '” staat niet in je lijst.'); return true; }
+  if (/media\s*(stop|einde|end)/i.test(label)) { mediaHide(); return true; }
+  return false;
+}
+async function mediaDelete(m) {
+  const c = await modal({ title: 'Media verwijderen?', text: '“' + m.name + '” wordt van dit apparaat gehaald.', buttons: [{ label: 'Verwijderen', value: 'yes', kind: 'danger' }, CANCEL] });
+  if (c.action !== 'yes') return;
+  try {
+    const db = await idb();
+    await new Promise((res, rej) => { const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').delete('media:' + m.id); tx.oncomplete = res; tx.onerror = () => rej(tx.error); });
+    await idbSet('mediameta', (await mediaList()).filter(r => r.id !== m.id));
+  } catch (e) { /* lijst ververst hieronder */ }
+  renderMedia();
+}
+async function renderMedia() {
+  const wrap = $('#pMedia'); if (!wrap) return;
+  const list = await mediaList(); const c = $('#pMediaCount'); if (c) c.textContent = list.length;
+  if (!$('#pMedia')) return;
+  wrap.replaceChildren(...(list.length ? list.map(m => h('span', { class: 'media-chip' },
+    h('button', { class: 'btn small', onclick: () => mediaShow(m) }, (m.type.startsWith('image') ? '🖼 ' : m.type.startsWith('video') ? '🎬 ' : '🔊 ') + m.name),
+    h('button', { class: 'btn small danger', 'aria-label': m.name + ' verwijderen', onclick: () => mediaDelete(m) }, '✕')))
+    : [h('p', { class: 'hint' }, 'Nog geen media. Voeg een plaatje, filmpje of geluid toe.')]));
+}
+function mediaBox() {
+  const inp = h('input', { type: 'file', accept: 'image/*,video/*,audio/*', multiple: true, hidden: true, id: 'pMediaFile' });
+  inp.addEventListener('change', () => { const f = [...inp.files]; inp.value = ''; mediaAdd(f); });
+  return h('details', { class: 'steps retakes', id: 'mediaBox' }, h('summary', null, 'Media (', h('span', { id: 'pMediaCount' }, '0'), ')'),
+    h('div', { id: 'pMedia' }), h('p', { id: 'pMediaMsg', class: 'hint' }),
+    h('div', { class: 'btn-row' }, h('button', { class: 'btn small', id: 'pMediaAdd', onclick: () => inp.click() }, '＋ Toevoegen'), inp),
+    h('p', { class: 'hint' }, 'Tik op een naam om het beeld schermvullend te tonen. In Make scripts kun je met de knop “Media…” een cue in je script zetten; bij Present scripts tik je op die cue om het beeld te tonen. Media staat alleen op dit apparaat, niet in back-ups of sync.'));
+}
+/*REC*//* ---------- opnames tijdens het presenteren ---------- */
+// Opnames staan alleen op dit apparaat (IndexedDB), niet in back-ups en niet in de sync: ze zijn te groot. Bewaar ze via "Bewaren".
+const REC = { marks: [], rec: null, stream: null, chunks: [], t0: 0, scriptId: '', timer: 0, video: false, lock: null, urls: [] };
+function recSupported() { return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder); }
+function recMime(video) {
+  const c = video ? ['video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'] : ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm'];
+  return c.find(m => { try { return MediaRecorder.isTypeSupported(m); } catch (e) { return false; } }) || '';
+}
+function recExt(mime, video) { return /mp4/.test(mime) ? (video ? '.mp4' : '.m4a') : /webm/.test(mime) ? '.webm' : (video ? '.mp4' : '.m4a'); }
+async function recMeta() { try { return (await idbGet('recmeta')) || []; } catch (e) { return []; } }
+function recMsg(t, bad) { const m = $('#pRecMsg'); if (m) { m.textContent = t || ''; m.className = 'hint' + (bad ? ' err' : ''); } }
+function recLabel() {
+  const b = $('#pRecStop'); if (!b || !REC.rec) return;
+  b.textContent = '⏹ Stop opname ' + fmtClock((Date.now() - REC.t0) / 1000);
+}
+async function recWake(on) {
+  try {
+    if (on && navigator.wakeLock && !REC.lock) REC.lock = await navigator.wakeLock.request('screen');
+    else if (!on && REC.lock) { const l = REC.lock; REC.lock = null; await l.release(); }
+  } catch (e) { REC.lock = null; }
+}
+async function recStart(video) {
+  if (REC.rec) return;
+  const x = selScript(); if (!x) return;
+  if (!recSupported()) { recMsg('Opnemen werkt niet in deze browser.', true); return; }
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: video ? { facingMode: 'user' } : false }); }
+  catch (e) {
+    recMsg(e && e.name === 'NotAllowedError' ? 'Geen toestemming voor ' + (video ? 'camera en ' : '') + 'microfoon. Sta dit toe bij de instellingen van de iPad (Safari of de app) en probeer opnieuw.' : 'Opnemen lukt niet: ' + ((e && e.message) || e), true);
+    return;
+  }
+  const mime = recMime(video);
+  let rec;
+  try { rec = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream); }
+  catch (e) { stream.getTracks().forEach(t => t.stop()); recMsg('Opnemen lukt niet: ' + ((e && e.message) || e), true); return; }
+  REC.rec = rec; REC.stream = stream; REC.chunks = []; REC.marks = []; REC.t0 = Date.now(); REC.scriptId = x.id; REC.video = video;
+  rec.ondataavailable = e => { if (e.data && e.data.size) REC.chunks.push(e.data); };
+  rec.onstop = () => recFinish(rec.mimeType || mime, video);
+  rec.start(1000);
+  recWake(true);
+  clearInterval(REC.timer); REC.timer = setInterval(recLabel, 500);
+  renderView();
+}
+// Zet tijdens het opnemen een markering (bijvoorbeeld bij een fout), zodat je bij het bewerken precies weet waar je moet zijn.
+function recMark() {
+  if (!REC.rec) return;
+  const at = (Date.now() - REC.t0) / 1000, box = P.box; let snip = '';
+  if (box) { const top = box.scrollTop, el = [...box.querySelectorAll('.pline:not(.blank)')].find(e => e.offsetTop + e.offsetHeight > top + 10); if (el) snip = el.textContent.replace(/\s+/g, ' ').trim().slice(0, 60); }
+  REC.marks.push({ at, snip });
+  recMsg('Markering ' + REC.marks.length + ' bij ' + fmtClock(at) + (snip ? ' · ' + snip : ''));
+}
+function recStop() { if (REC.rec && REC.rec.state !== 'inactive') REC.rec.stop(); }
+async function recFinish(mime, video) {
+  clearInterval(REC.timer); recWake(false);
+  if (REC.stream) REC.stream.getTracks().forEach(t => t.stop());
+  const marks = REC.marks, chunks = REC.chunks, sid = REC.scriptId, dur = (Date.now() - REC.t0) / 1000;
+  REC.rec = null; REC.stream = null; REC.chunks = [];
+  const blob = new Blob(chunks, { type: mime || (video ? 'video/mp4' : 'audio/mp4') });
+  if (!blob.size) { if (ui.view === 'present') { renderView(); recMsg('De opname was leeg en is niet bewaard.', true); } return; }
+  const id = uid();
+  try {
+    await idbSet('rec:' + id, blob);
+    const list = await recMeta();
+    list.push({ id, scriptId: sid, created: Date.now(), duration: dur, size: blob.size, mime: blob.type, video, marks });
+    await idbSet('recmeta', list);
+  } catch (e) {
+    recDownload(blob, 'opname-' + ymd() + recExt(blob.type, video));
+    if (ui.view === 'present') { renderView(); recMsg('Bewaren in de app lukte niet (opslag vol?). De opname is als bestand aangeboden.', true); }
+    return;
+  }
+  if (ui.view === 'present') { renderView(); recMsg('Opname bewaard ✓'); }
+}
+function recDownload(blob, name) {
+  const url = URL.createObjectURL(blob);
+  const a = h('a', { href: url, download: name }); document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+async function recShare(m) {
+  const blob = await idbGet('rec:' + m.id); if (!blob) return;
+  const x = getScript(m.scriptId);
+  const name = safeName((x ? scriptName(x) : 'opname') + ' ' + ymd(new Date(m.created)), 'opname') + recExt(m.mime, m.video);
+  try {
+    const file = new File([blob], name, { type: m.mime });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: name }); return; }
+  } catch (e) { if (e && e.name === 'AbortError') return; }
+  recDownload(blob, name);
+}
+async function recDelete(m) {
+  const c = await modal({ title: 'Opname verwijderen?', text: 'Dit kun je niet ongedaan maken. Heb je hem nog niet bewaard, kies dan eerst “Bewaren”.', buttons: [{ label: 'Verwijderen', value: 'yes', kind: 'danger' }, CANCEL] });
+  if (c.action !== 'yes') return;
+  try {
+    const db = await idb();
+    await new Promise((res, rej) => { const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').delete('rec:' + m.id); tx.oncomplete = res; tx.onerror = () => rej(tx.error); });
+    await idbSet('recmeta', (await recMeta()).filter(r => r.id !== m.id));
+  } catch (e) { /* lijst wordt hieronder ververst */ }
+  renderRecs();
+}
+async function recPlay(m, holder) {
+  if (holder.firstChild) { holder.replaceChildren(); return; }
+  const blob = await idbGet('rec:' + m.id); if (!blob) { holder.textContent = 'Opname niet gevonden.'; return; }
+  const url = URL.createObjectURL(blob); REC.urls.push(url);
+  holder.replaceChildren(h(m.video ? 'video' : 'audio', { src: url, controls: true, playsinline: true, class: 'rec-player' }));
+}
+function fmtSize(b) { return b > 1e6 ? (b / 1e6).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(b / 1e3)) + ' kB'; }
+async function renderRecs() {
+  const wrap = $('#pRecs'); if (!wrap) return;
+  const x = selScript(); if (!x) return;
+  REC.urls.splice(0).forEach(u => URL.revokeObjectURL(u));
+  const list = (await recMeta()).filter(m => m.scriptId === x.id).sort((a, b) => b.created - a.created);
+  const c = $('#pRecCount'); if (c) c.textContent = list.length;
+  if (!$('#pRecs')) return;
+  wrap.replaceChildren(...(list.length ? list.map(m => {
+    const holder = h('div');
+    return h('div', { class: 'rec-item' },
+      h('div', { class: 'rec-row' },
+        h('span', { class: 'rec-info' }, (m.video ? 'Video' : 'Audio') + ' · ' + fmtDate(m.created) + ' ' + new Date(m.created).toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' }) + ' · ' + fmtClock(m.duration) + ' · ' + fmtSize(m.size)),
+        h('button', { class: 'btn small', onclick: () => recPlay(m, holder) }, 'Afspelen'),
+        h('button', { class: 'btn small', onclick: () => recShare(m) }, 'Bewaren'),
+        m.video ? h('button', { class: 'btn small', onclick: async () => { const b = await idbGet('rec:' + m.id); if (b) openPublish({ blob: b, name: (getScript(m.scriptId) ? scriptName(getScript(m.scriptId)) : 'opname') + recExt(m.mime, true), scriptId: m.scriptId }); } }, 'Publiceren') : null,
+        h('button', { class: 'btn small danger', onclick: () => recDelete(m) }, 'Verwijderen')),
+      m.marks && m.marks.length ? h('div', { class: 'hint rec-marks' }, m.marks.map(k => h('div', null, '🚩 ' + fmtClock(k.at) + (k.snip ? ' – ' + k.snip : '')))) : null,
+      holder);
+  }) : [h('p', { class: 'hint' }, 'Nog geen opnames bij dit script.')]));
+}
+function recButtons() {
+  if (REC.rec) return [h('button', { class: 'btn danger', id: 'pRecStop', onclick: recStop }, '⏹ Stop opname'), h('button', { class: 'btn', id: 'pRecMark', onclick: recMark }, '🚩 Markeer')];
+  if (!recSupported()) return [];
+  return [h('button', { class: 'btn', id: 'pRecVideo', onclick: () => recStart(true) }, '⏺ Video'), h('button', { class: 'btn', id: 'pRecAudio', onclick: () => recStart(false) }, '⏺ Audio')];
+}
+function recPreview() {
+  if (!REC.rec || !REC.video || !REC.stream) return null;
+  const v = h('video', { id: 'pPreview', class: 'rec-preview', muted: true, playsinline: true, autoplay: true });
+  v.muted = true; v.srcObject = REC.stream; v.play && v.play().catch(() => { });
+  return v;
+}
+
+/*LIVE*//* ---------- live: andere apparaten koppelen (host, tweede scherm, afstandsbediening, gast/teamlid, bellen) ---------- */
+// Apparaten praten rechtstreeks met elkaar (WebRTC). Een gratis tussenserver (PeerJS) helpt ze alleen om elkaar te vinden.
+// De scripts gaan dus niet via die server. De host moet elk nieuw apparaat eerst toestaan.
+const LIVE = { host: null, client: null, call: null, sheet: false, sendT: 0, msg: '' };
+const ICE = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
+const LIVE_ROLES = { remote: 'Afstandsbediening', scherm: 'Tweede scherm', mixer: 'Mixer-bediener', gast: 'Gast / teamlid' };
+function liveSupported() { return !!(window.RTCPeerConnection && window.WebSocket); }
+function liveName() { return (data.settings.userName || '').trim() || 'Apparaat'; }
+function liveCode() { const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', r = crypto.getRandomValues(new Uint8Array(6)); return [...r].map(b => A[b % 32]).join(''); }
+function sigUrl(id) {
+  let base = data.settings.liveServer || DEFAULTS.liveServer; if (!base.endsWith('/')) base += '/';
+  return base + 'peerjs?key=peerjs&id=' + encodeURIComponent(id) + '&token=' + uid().replace(/-/g, '').slice(0, 12);
+}
+function liveMsg(t, bad) { LIVE.msg = t || ''; const m = $('#liveMsg'); if (m) { m.textContent = t || ''; m.className = 'hint' + (bad ? ' err' : ''); } }
+function openSignal(id, onmsg) {
+  return new Promise((resolve, reject) => {
+    let ws, opened = false, hb = 0, to = 0;
+    try { ws = new WebSocket(sigUrl(id)); } catch (e) { reject(new Error('Het adres van de live-server klopt niet.')); return; }
+    const sig = { ws, onclose: null, send: m => { if (ws.readyState === 1) ws.send(JSON.stringify(m)); }, close: () => { clearInterval(hb); try { ws.close(); } catch (e) { } } };
+    to = setTimeout(() => { if (!opened) { sig.close(); reject(new Error('Geen verbinding met de live-server (time-out).')); } }, 10000);
+    ws.onmessage = e => {
+      let m; try { m = JSON.parse(e.data); } catch (x) { return; }
+      if (m.type === 'OPEN' && !opened) { opened = true; clearTimeout(to); hb = setInterval(() => sig.send({ type: 'HEARTBEAT' }), 5000); resolve(sig); }
+      else if (m.type === 'ID-TAKEN') { clearTimeout(to); sig.close(); reject(Object.assign(new Error('taken'), { taken: true })); }
+      else onmsg(m);
+    };
+    ws.onerror = () => { if (!opened) { clearTimeout(to); reject(new Error('Geen verbinding met de live-server. Controleer je internet.')); } };
+    ws.onclose = () => { clearInterval(hb); clearTimeout(to); if (!opened) reject(new Error('Geen verbinding met de live-server.')); else if (sig.onclose) sig.onclose(); };
+  });
+}
+function dcSend(dc, o) { if (dc && dc.readyState === 'open') { try { dc.send(JSON.stringify(o)); } catch (e) { } } }
+
+/* ----- host ----- */
+async function liveStartHost() {
+  if (LIVE.host || LIVE.client) return;
+  if (!liveSupported()) { liveMsg('Live werkt niet in deze browser.', true); return; }
+  liveMsg('Verbinden met de live-server…');
+  let sig = null, code = '';
+  for (let i = 0; i < 5 && !sig; i++) {
+    code = liveCode();
+    try { sig = await openSignal('scriptsapp-' + code, hostSignal); }
+    catch (e) { if (!e.taken) { liveMsg(e.message, true); return; } }
+  }
+  if (!sig) { liveMsg('Er was geen vrije code. Probeer het opnieuw.', true); return; }
+  const H = LIVE.host = { code, sig, peers: new Map() };
+  sig.onclose = () => { if (LIVE.host === H) { liveMsg('De verbinding met de live-server viel weg. Apparaten die al meedoen blijven verbonden, nieuwe kunnen nu niet meedoen. Stop en start de sessie opnieuw.', true); } };
+  liveMsg(''); renderLive(); refreshLiveBtn(); liveSendScript(); liveState(true);
+}
+function hostSignal(m) {
+  const H = LIVE.host; if (!H) return;
+  if (m.type === 'OFFER' && m.payload && m.payload.sdp) hostAccept(m.src, m.payload);
+  else if (m.type === 'CANDIDATE' && m.payload) { const p = H.peers.get(m.src); if (p) p.chain = p.chain.then(() => p.pc.addIceCandidate(m.payload.candidate)).catch(() => { }); }
+}
+function hostAccept(src, payload) {
+  const H = LIVE.host, old = H.peers.get(src); if (old) peerClose(old);
+  const pc = new RTCPeerConnection(ICE);
+  const p = { id: src, pc, dc: null, name: 'Apparaat', role: 'gast', status: 'wacht', chain: Promise.resolve(), tx: o => dcSend(p.dc, o) };
+  H.peers.set(src, p);
+  pc.onicecandidate = e => { if (e.candidate) H.sig.send({ type: 'CANDIDATE', dst: src, payload: { candidate: e.candidate } }); };
+  pc.ondatachannel = e => { p.dc = e.channel; p.dc.onmessage = ev => hostMsg(p, ev.data); p.dc.onclose = () => hostDrop(p); };
+  pc.onconnectionstatechange = () => { if (pc.connectionState === 'failed' || pc.connectionState === 'closed') hostDrop(p); };
+  p.chain = p.chain.then(async () => {
+    await pc.setRemoteDescription(payload.sdp);
+    const ans = await pc.createAnswer(); await pc.setLocalDescription(ans);
+    H.sig.send({ type: 'ANSWER', dst: src, payload: { sdp: pc.localDescription } });
+  }).catch(() => hostDrop(p));
+}
+function peerClose(p) { try { p.dc && (p.dc.onclose = null, p.dc.close()); } catch (e) { } try { p.pc.close(); } catch (e) { } }
+function hostDrop(p) {
+  const H = LIVE.host; if (!H || H.peers.get(p.id) !== p) return;
+  H.peers.delete(p.id); peerClose(p);
+  if (LIVE.call && LIVE.call.peer === p) callEnd(false, p.name + ' is niet meer verbonden.');
+  broadcastPeers(); renderLive(); refreshLiveBtn();
+}
+function hostMsg(p, raw) {
+  let m; try { m = JSON.parse(raw); } catch (e) { return; }
+  if (m.t === 'hello' && p.status === 'wacht') {
+    p.name = str(m.name, 40).trim() || 'Apparaat'; p.role = LIVE_ROLES[m.role] ? m.role : 'gast';
+    LIVE.sheet = true; renderLive(); refreshLiveBtn(); return;
+  }
+  if (m.t === 'bye') { hostDrop(p); return; }
+  if (p.status !== 'ok') return;
+  if (m.t === 'cmd') hostCmd(p, m);
+  else if (m.t === 'ack') { setPMsg(p.name + ' heeft gezien: ' + str(m.label, 60)); const e = $('#sigAckNote'); if (e) e.textContent = p.name + ' heeft gezien: ' + str(m.label, 60); }
+  else if (typeof m.t === 'string' && m.t.startsWith('call-')) callMsg(p, m);
+}
+function hostApprove(p) {
+  p.status = 'ok'; p.tx({ t: 'welcome', host: liveName(), role: p.role });
+  liveSendScript(p); liveState(true, p); broadcastPeers(); renderLive(); refreshLiveBtn();
+}
+function hostDeny(p) { p.tx({ t: 'denied' }); setTimeout(() => hostDrop(p), 300); }
+function approved() { return LIVE.host ? [...LIVE.host.peers.values()].filter(p => p.status === 'ok') : []; }
+function broadcast(o, only) { for (const p of only ? [only] : approved()) p.tx(o); }
+function broadcastPeers() { broadcast({ t: 'peers', list: approved().map(p => ({ id: p.id, name: p.name, role: p.role })) }); }
+function liveSendScript(only) {
+  if (!LIVE.host || (!only && !approved().length)) return;
+  const x = selScript(); if (!x) return;
+  const text = x.text, N = 60000, n = Math.max(1, Math.ceil(text.length / N));
+  for (let i = 0; i < n; i++) broadcast({ t: 'script', id: x.id, title: scriptName(x), episode: x.episode, i, n, text: text.slice(i * N, (i + 1) * N) }, only);
+}
+function liveState(force, only) {
+  if (!LIVE.host) return;
+  const now = performance.now(); if (!force && now - LIVE.sendT < 250) return;
+  if (!only && !approved().length) return;
+  LIVE.sendT = now;
+  const box = P.box, max = box ? box.scrollHeight - box.clientHeight : 0;
+  broadcast({ t: 'state', playing: P.playing, speed: data.settings.scrollSpeed, frac: box && max > 0 ? box.scrollTop / max : 0, elapsed: P.elapsed, size: data.settings.presentSize, pres: !!box }, only);
+}
+function pBeginNow() { pPause(); if (P.box) P.box.scrollTop = 0; if (P.cues) P.cues.forEach(c => { c.fired = false; }); P.elapsed = 0; pTime(); pLabel(); setPMsg(''); liveState(true); }
+function sizeStep(d) {
+  data.settings.presentSize = clampInt(data.settings.presentSize + d, 16, 64, 24);
+  if (P.box) P.box.style.fontSize = data.settings.presentSize + 'px';
+  scheduleSave(); liveState(true);
+}
+// Commando's van een afstandsbediening. Alleen apparaten die als afstandsbediening zijn toegelaten mogen dit.
+function hostCmd(p, m) {
+  if (p.role !== 'remote') return;
+  if (m.c === 'retake') { if (selScript() && Number.isInteger(m.line)) toggleRetake(m.line); return; }
+  if (!P.box) { p.tx({ t: 'info', msg: 'De host staat niet bij Present scripts.' }); return; }
+  const acts = { play: pPlay, pause: pPause, toggle: () => (P.playing ? pPause() : pPlay()), faster: () => pSpeed(1), slower: () => pSpeed(-1), begin: pBeginNow, bigger: () => sizeStep(2), smaller: () => sizeStep(-2) };
+  if (acts[m.c]) acts[m.c]();
+}
+/* ----- signalen naar de mixer-bediener ----- */
+const SIG_PRESETS = ['Media start', 'Media stop', 'Interview start', 'Interview einde', 'Pauze', 'Camera 1', 'Camera 2', 'Klaar'];
+function mixers() { return approved().filter(p => p.role === 'mixer'); }
+function hasMixer() { return !!LIVE.host && mixers().length > 0; }
+function sendSignal(label, auto) {
+  const list = mixers(); label = str(label, 80).trim(); if (!label) return;
+  if (!list.length) { setPMsg('Er is geen mixer-bediener verbonden.'); return; }
+  const m = { t: 'signal', id: uid(), label, at: Date.now(), from: liveName() };
+  list.forEach(p => p.tx(m));
+  setPMsg((auto ? 'Automatisch signaal naar de mixer: ' : 'Signaal naar de mixer: ') + label);
+}
+function sigBar() {
+  if (!hasMixer()) return null;
+  const inp = h('input', { id: 'sigText', type: 'text', class: 'inp', style: 'min-height:40px;max-width:220px', placeholder: 'Eigen tekst…', maxlength: '80', 'aria-label': 'Eigen signaal' });
+  const cb = h('input', { type: 'checkbox', id: 'sigAuto', checked: data.settings.autoSignal, 'aria-label': 'Automatisch bij cues' });
+  cb.addEventListener('change', () => { data.settings.autoSignal = cb.checked; scheduleSave(); });
+  return h('div', { class: 'sigbar' }, h('span', { class: 'lbl' }, '📣 Signaal naar mixer (' + mixers().map(p => p.name).join(', ') + '):'),
+    SIG_PRESETS.map(l => h('button', { class: 'btn small', onclick: () => sendSignal(l) }, l)),
+    inp, h('button', { class: 'btn small primary', id: 'sigSend', onclick: () => { sendSignal(inp.value); inp.value = ''; } }, 'Stuur'),
+    h('label', { class: 'rev' }, cb, 'Automatisch bij cues'), h('span', { id: 'sigAckNote', class: 'hint' }));
+}
+function refreshSigBar() { const w = $('#sigWrap'); if (w) w.replaceChildren(sigBar() || ''); }
+function liveStopHost() {
+  const H = LIVE.host; if (!H) return;
+  callEnd(true);
+  for (const p of H.peers.values()) { p.tx({ t: 'bye' }); const q = p; setTimeout(() => peerClose(q), 200); }
+  H.sig.onclose = null; H.sig.close(); LIVE.host = null;
+  renderLive(); refreshLiveBtn();
+}
+
+/* ----- deelnemer ----- */
+async function liveJoin(codeRaw, name, role) {
+  if (LIVE.host || LIVE.client) return;
+  const code = String(codeRaw).toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (code.length !== 6) { liveMsg('De code heeft 6 tekens, bijvoorbeeld K7M2QX.', true); return; }
+  if (!liveSupported()) { liveMsg('Live werkt niet in deze browser.', true); return; }
+  liveMsg('Verbinden…');
+  let sig;
+  try { sig = await openSignal('scriptsapp-g-' + uid().replace(/-/g, '').slice(0, 10), m => clientSignal(m)); }
+  catch (e) { liveMsg(e.message, true); return; }
+  const pc = new RTCPeerConnection(ICE);
+  const C = LIVE.client = { sig, pc, dc: null, hostId: 'scriptsapp-' + code, name, role, connected: false, hostName: '', script: null, parts: [], state: null, peers: [], chain: Promise.resolve(), retake: false, to: 0, tx: o => dcSend(C.dc, o) };
+  pc.onicecandidate = e => { if (e.candidate) sig.send({ type: 'CANDIDATE', dst: C.hostId, payload: { candidate: e.candidate } }); };
+  const dc = C.dc = pc.createDataChannel('ctl');
+  dc.onopen = () => dc.send(JSON.stringify({ t: 'hello', name, role }));
+  dc.onmessage = e => clientMsg(C, e.data);
+  dc.onclose = () => { if (LIVE.client === C) clientEnded(C.connected ? 'De verbinding met de host is verbroken.' : 'Verbinden lukte niet.'); };
+  pc.onconnectionstatechange = () => { if (pc.connectionState === 'failed' && LIVE.client === C) clientEnded('Verbinden lukte niet: het netwerk laat geen directe verbinding toe (bijvoorbeeld een streng wifi of mobiel netwerk). Probeer hetzelfde wifi-netwerk.'); };
+  C.to = setTimeout(() => { if (LIVE.client === C && !C.connected) clientEnded('Geen reactie. Controleer de code en of de host de sessie heeft gestart en jou toestaat.'); }, 25000);
+  try {
+    const offer = await pc.createOffer(); await pc.setLocalDescription(offer);
+    sig.send({ type: 'OFFER', dst: C.hostId, payload: { sdp: pc.localDescription } });
+  } catch (e) { clientEnded('Verbinden lukte niet.'); }
+  liveMsg('Wachten tot de host je toestaat…'); renderLive(); refreshLiveBtn();
+}
+function clientSignal(m) {
+  const C = LIVE.client; if (!C) return;
+  if (m.type === 'ANSWER' && m.payload) C.chain = C.chain.then(() => C.pc.setRemoteDescription(m.payload.sdp)).catch(() => { });
+  else if (m.type === 'CANDIDATE' && m.payload) C.chain = C.chain.then(() => C.pc.addIceCandidate(m.payload.candidate)).catch(() => { });
+  else if (m.type === 'EXPIRE') clientEnded('Deze code bestaat niet (meer). Controleer de code.');
+}
+function clientMsg(C, raw) {
+  let m; try { m = JSON.parse(raw); } catch (e) { return; }
+  if (m.t === 'welcome') {
+    C.connected = true; C.hostName = str(m.host, 40) || 'Host'; clearTimeout(C.to); C.sig.onclose = null; C.sig.close();
+    LIVE.sheet = false; liveMsg(''); renderLive(); refreshLiveBtn(); if (ui.view !== 'present') go('present'); else renderView();
+  } else if (m.t === 'denied') clientEnded('De host heeft je niet toegelaten.');
+  else if (m.t === 'bye') clientEnded('De host heeft de sessie gestopt.');
+  else if (m.t === 'script') {
+    if (m.i === 0) C.parts = [];
+    C.parts[m.i] = String(m.text || '');
+    if (C.parts.length === m.n && C.parts.every(x => x != null)) { C.script = { id: m.id, title: str(m.title, 200), episode: m.episode, text: C.parts.join('') }; clientRefill(); }
+  } else if (m.t === 'state') { C.state = m; clientApply(); }
+  else if (m.t === 'signal') mixerGot(C, m);
+  else if (m.t === 'peers') { C.peers = Array.isArray(m.list) ? m.list : []; const e = $('#lcPeers'); if (e) e.textContent = clientPeersText(C); }
+  else if (m.t === 'info') { const e = $('#lcInfo'); if (e) e.textContent = str(m.msg, 120); }
+  else if (typeof m.t === 'string' && m.t.startsWith('call-')) callMsg(C, m);
+}
+function beep() {
+  try {
+    const A = window.AudioContext || window.webkitAudioContext, ctx = new A(), o = ctx.createOscillator(), g = ctx.createGain();
+    o.frequency.value = 880; g.gain.value = 0.2; o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + 0.25);
+    setTimeout(() => ctx.close(), 600);
+  } catch (e) { }
+}
+function mixerGot(C, m) {
+  C.signals = C.signals || [];
+  C.signals.unshift({ id: m.id, label: str(m.label, 80), at: m.at || Date.now(), acked: false });
+  if (C.signals.length > 20) C.signals.length = 20;
+  try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (e) { }
+  beep(); sigRender(true);
+}
+function sigRender(flash) {
+  const C = LIVE.client, now = $('#sigNow'); if (!C || !now) return;
+  const s = C.signals && C.signals[0];
+  now.textContent = s ? s.label : 'Wachten op signalen van de host…';
+  if (flash) { now.classList.remove('flash'); void now.offsetWidth; now.classList.add('flash'); }
+  const ack = $('#sigAck'); if (ack) { ack.disabled = !s || s.acked; ack.textContent = s && s.acked ? 'Gezien ✓' : '✓ Gezien'; }
+  const log = $('#sigLog'); if (log) log.replaceChildren(...(C.signals || []).slice(1, 8).map(x => h('div', null, new Date(x.at).toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) + ' · ' + x.label)));
+}
+function sigAck() { const C = LIVE.client, s = C && C.signals && C.signals[0]; if (!s || s.acked) return; s.acked = true; C.tx({ t: 'ack', id: s.id, label: s.label }); sigRender(false); }
+function clientPeersText(C) { return C.peers.length ? 'Verbonden: ' + C.peers.map(p => p.name).join(', ') : ''; }
+function clientEnded(msg) {
+  const C = LIVE.client; if (!C) return;
+  clearTimeout(C.to); callEnd(false);
+  try { C.dc.onclose = null; C.dc.close(); } catch (e) { } try { C.pc.close(); } catch (e) { } C.sig.onclose = null; C.sig.close();
+  const was = C.connected; LIVE.client = null;
+  liveMsg(msg || '', true); if (!was && msg) LIVE.sheet = true;
+  renderLive(); refreshLiveBtn(); if (ui.view === 'present') renderView();
+  if (was && msg) modal({ title: 'Live gestopt', text: msg, buttons: [{ label: 'OK', value: 'ok', kind: 'primary' }] });
+}
+function liveLeave() {
+  const C = LIVE.client; if (!C) return;
+  C.tx({ t: 'bye' }); const m = C; setTimeout(() => { try { m.pc.close(); } catch (e) { } }, 200);
+  clientEnded('');
+}
+function clientRefill() {
+  const box = $('#lcText'), C = LIVE.client; if (!box || !C || !C.script) return;
+  const t = $('#lcTitle'); if (t) t.textContent = C.script.title;
+  const st = box.scrollTop; box.replaceChildren(C.script.text.trim() ? buildScriptDom({ text: C.script.text }) : h('span', { class: 'muted' }, 'Het script is nog leeg.'));
+  box.scrollTop = st; clientApply();
+}
+function clientApply() {
+  const C = LIVE.client; if (!C || !C.state) return;
+  const box = $('#lcText'), s = C.state; if (!box) return;
+  box.style.fontSize = s.size + 'px';
+  const max = box.scrollHeight - box.clientHeight; if (max > 0) box.scrollTop = s.frac * max;
+  const pl = $('#lcPlay'); if (pl) pl.textContent = s.playing ? '⏸ Pauze' : '▶ Start';
+  const sp = $('#lcSpeed'); if (sp) sp.textContent = String(s.speed).replace('.', ',') + '×';
+  const tm = $('#lcTime'); if (tm) tm.textContent = fmtClock(s.elapsed || 0);
+  const info = $('#lcInfo'); if (info && s.pres) info.textContent = '';
+}
+function viewLiveClient() {
+  const C = LIVE.client, box = h('div', { class: 'view' });
+  const cmd = c => () => C.tx({ t: 'cmd', c });
+  box.append(h('h1', { class: 'page-title', id: 'lcTitle', style: 'font-size:22px;margin-bottom:8px' }, C.script ? C.script.title : 'Live'));
+  box.append(h('div', { class: 'meta-line' }, h('span', null, 'Live met ' + C.hostName + ' · ' + LIVE_ROLES[C.role]), h('span', { id: 'lcPeers' }, clientPeersText(C))));
+  if (C.role === 'mixer') box.append(h('div', { class: 'sig-panel', id: 'sigPanel' }, h('div', { class: 'sig-now', id: 'sigNow', 'aria-live': 'assertive' }, 'Wachten op signalen van de host…'),
+    h('button', { class: 'btn primary big', id: 'sigAck', onclick: sigAck }, '✓ Gezien'), h('div', { class: 'hint', id: 'sigLog' })));
+  const tb = h('div', { class: 'script-box lc', id: 'lcText', style: 'font-size:' + ((C.state && C.state.size) || data.settings.presentSize) + 'px' });
+  tb.append(C.script ? (C.script.text.trim() ? buildScriptDom({ text: C.script.text }) : h('span', { class: 'muted' }, 'Het script is nog leeg.')) : h('span', { class: 'muted' }, 'Wachten op het script van de host…'));
+  tb.addEventListener('click', e => {
+    if (C.role !== 'remote' || !C.retake) return;
+    const el = e.target.closest('.pline'); if (el && !el.classList.contains('blank')) C.tx({ t: 'cmd', c: 'retake', line: Number(el.dataset.line) });
+  });
+  box.append(h('div', { style: 'margin-top:10px' }, tb));
+  const bar = h('div', { class: 'pbar' });
+  if (C.role === 'remote') {
+    const rt = h('button', { class: 'btn', id: 'lcRetake', 'aria-pressed': String(C.retake), onclick: () => { C.retake = !C.retake; rt.setAttribute('aria-pressed', String(C.retake)); tb.classList.toggle('retake-on', C.retake); } }, 'Retake-modus');
+    bar.append(h('button', { class: 'btn', id: 'lcBegin', 'aria-label': 'Naar het begin', onclick: cmd('begin') }, '⏮'),
+      h('button', { class: 'btn primary big', id: 'lcPlay', onclick: cmd('toggle') }, '▶ Start'),
+      h('span', { class: 'speed' }, h('button', { class: 'btn', id: 'lcSlower', 'aria-label': 'Langzamer', onclick: cmd('slower') }, '−'), h('span', { id: 'lcSpeed', class: 'speed-val' }, '1×'), h('button', { class: 'btn', id: 'lcFaster', 'aria-label': 'Sneller', onclick: cmd('faster') }, '+')),
+      h('button', { class: 'btn small', id: 'lcSmaller', 'aria-label': 'Kleinere letters', onclick: cmd('smaller') }, 'A−'), h('button', { class: 'btn small', id: 'lcBigger', 'aria-label': 'Grotere letters', onclick: cmd('bigger') }, 'A+'), rt);
+  }
+  bar.append(h('button', { class: 'btn', id: 'lcCallA', onclick: () => callStart(C, false) }, '📞 Bel host'), h('button', { class: 'btn', id: 'lcCallV', onclick: () => callStart(C, true) }, '🎥 Videobel'),
+    h('button', { class: 'btn danger', id: 'lcLeave', onclick: liveLeave }, 'Verbreken'), h('span', { id: 'lcTime', class: 'muted', style: 'margin-left:auto;font-variant-numeric:tabular-nums' }));
+  box.append(bar, h('p', { class: 'hint', id: 'lcInfo' }));
+  queueMicrotask(() => { clientApply(); sigRender(false); });
+  return box;
+}
+
+/* ----- bellen (live contact met gast of teamlid) ----- */
+function peerName(peer) { return peer === LIVE.client ? LIVE.client.hostName : peer.name; }
+async function callStart(peer, video) {
+  if (LIVE.call) return;
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: video ? { facingMode: 'user' } : false }); }
+  catch (e) { liveMsg('Geen toegang tot de microfoon' + (video ? ' of camera' : '') + '. Sta dit toe bij de instellingen van de iPad.', true); const i = $('#lcInfo'); if (i) i.textContent = 'Geen toegang tot de microfoon of camera.'; return; }
+  const pc = new RTCPeerConnection(ICE);
+  const call = LIVE.call = { pc, stream, peer, video, remote: null, state: 'bellen', chain: Promise.resolve(), pending: [], offer: null };
+  callWire(call);
+  stream.getTracks().forEach(t => pc.addTrack(t, stream));
+  try { const o = await pc.createOffer(); await pc.setLocalDescription(o); peer.tx({ t: 'call-offer', sdp: pc.localDescription, video }); }
+  catch (e) { callEnd(false, 'Bellen lukte niet.'); return; }
+  renderCall();
+}
+function callWire(call) {
+  const pc = call.pc;
+  pc.onicecandidate = e => { if (e.candidate) call.peer.tx({ t: 'call-ice', cand: e.candidate }); };
+  pc.ontrack = e => { call.remote = e.streams[0] || call.remote; renderCall(); };
+  pc.onconnectionstatechange = () => {
+    if (LIVE.call !== call) return;
+    if (pc.connectionState === 'connected') { call.state = 'live'; renderCall(); }
+    else if (pc.connectionState === 'failed') callEnd(true, 'De verbinding voor het gesprek mislukte.');
+  };
+}
+function callMsg(peer, m) {
+  if (m.t === 'call-offer') {
+    if (LIVE.call) { peer.tx({ t: 'call-decline' }); return; }
+    LIVE.call = { pc: null, stream: null, peer, video: !!m.video, remote: null, state: 'inkomend', chain: Promise.resolve(), pending: [], offer: m.sdp };
+    if (LIVE.host) LIVE.sheet = true;
+    renderCall(); return;
+  }
+  const call = LIVE.call; if (!call || call.peer !== peer) return;
+  if (m.t === 'call-answer' && call.pc) call.chain = call.chain.then(() => call.pc.setRemoteDescription(m.sdp)).catch(() => { });
+  else if (m.t === 'call-ice' && m.cand) { if (call.pc) call.chain = call.chain.then(() => call.pc.addIceCandidate(m.cand)).catch(() => { }); else call.pending.push(m.cand); }
+  else if (m.t === 'call-end') callEnd(false, peerName(peer) + ' heeft opgehangen.');
+  else if (m.t === 'call-decline') callEnd(false, peerName(peer) + ' neemt niet op.');
+}
+async function callAccept() {
+  const call = LIVE.call; if (!call || call.state !== 'inkomend') return;
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: call.video ? { facingMode: 'user' } : false }); }
+  catch (e) { call.peer.tx({ t: 'call-decline' }); callEnd(false, 'Geen toegang tot de microfoon of camera. Sta dit toe en laat de ander opnieuw bellen.'); return; }
+  const pc = call.pc = new RTCPeerConnection(ICE); call.stream = stream; callWire(call);
+  stream.getTracks().forEach(t => pc.addTrack(t, stream));
+  try {
+    await pc.setRemoteDescription(call.offer);
+    for (const c of call.pending.splice(0)) await pc.addIceCandidate(c).catch(() => { });
+    const a = await pc.createAnswer(); await pc.setLocalDescription(a);
+    call.peer.tx({ t: 'call-answer', sdp: pc.localDescription });
+  } catch (e) { callEnd(true, 'Opnemen lukte niet.'); return; }
+  call.state = 'verbinden'; renderCall();
+}
+function callDecline() { const call = LIVE.call; if (!call) return; call.peer.tx({ t: 'call-decline' }); callEnd(false); }
+function callEnd(notify, msg) {
+  const call = LIVE.call; if (!call) return;
+  LIVE.call = null;
+  if (notify) call.peer.tx({ t: 'call-end' });
+  try { call.stream && call.stream.getTracks().forEach(t => t.stop()); } catch (e) { }
+  try { call.pc && call.pc.close(); } catch (e) { }
+  renderCall(msg);
+  if (msg) { liveMsg(msg); }
+}
+function renderCall(note) {
+  const pnl = $('#callPanel'); if (!pnl) return;
+  const call = LIVE.call;
+  if (!call) { if (note) { pnl.hidden = false; pnl.replaceChildren(h('p', { class: 'call-note' }, note)); setTimeout(() => { if (!LIVE.call) { pnl.hidden = true; pnl.replaceChildren(); } }, 4000); } else { pnl.hidden = true; pnl.replaceChildren(); } return; }
+  const who = peerName(call.peer), kids = [];
+  if (call.state === 'inkomend') {
+    kids.push(h('p', { class: 'call-note' }, '📞 ' + who + ' belt je (' + (call.video ? 'video' : 'audio') + ')'),
+      h('div', { class: 'btn-row' }, h('button', { class: 'btn primary', id: 'callAccept', onclick: callAccept }, 'Opnemen'), h('button', { class: 'btn danger', id: 'callDecline', onclick: callDecline }, 'Weigeren')));
+  } else {
+    kids.push(h('p', { class: 'call-note' }, call.state === 'bellen' ? 'Bellen naar ' + who + '…' : call.state === 'verbinden' ? 'Verbinden met ' + who + '…' : 'In gesprek met ' + who));
+    if (call.remote) {
+      const v = h('video', { id: 'callRemote', autoplay: true, playsinline: true, class: 'call-video' }); v.srcObject = call.remote;
+      if (!call.remote.getVideoTracks().length) v.style.display = 'none';
+      kids.push(v); v.play && v.play().catch(() => { });
+    }
+    const mute = h('button', { class: 'btn small', id: 'callMute', 'aria-pressed': 'false', onclick: () => {
+      const t = call.stream && call.stream.getAudioTracks()[0]; if (!t) return; t.enabled = !t.enabled; mute.setAttribute('aria-pressed', String(!t.enabled)); mute.textContent = t.enabled ? 'Microfoon uit' : 'Microfoon aan';
+    } }, 'Microfoon uit');
+    kids.push(h('div', { class: 'btn-row' }, mute, h('button', { class: 'btn danger small', id: 'callHang', onclick: () => callEnd(true) }, 'Ophangen')));
+  }
+  pnl.hidden = false; pnl.replaceChildren(...kids);
+}
+
+/* ----- scherm met knoppen ----- */
+function liveLabel() { return LIVE.client && LIVE.client.connected ? 'Live: verbonden' : LIVE.host ? 'Live: ' + LIVE.host.code + ' (' + approved().length + ')' : 'Live'; }
+function liveBtn() { return h('button', { class: 'btn small', id: 'pLive', onclick: openLive }, liveLabel()); }
+function refreshLiveBtn() { const b = $('#pLive'); if (b) b.textContent = liveLabel(); refreshSigBar(); }
+function openLive() { LIVE.sheet = true; renderLive(); }
+function renderLive() {
+  const sh = $('#liveSheet'); if (!sh) return;
+  sh.hidden = !LIVE.sheet; if (!LIVE.sheet) return;
+  const body = $('#liveBody'), kids = [];
+  const msg = h('p', { id: 'liveMsg', class: 'hint', 'aria-live': 'polite' }, LIVE.msg);
+  if (LIVE.host) {
+    const H = LIVE.host;
+    kids.push(h('section', { class: 'sec' }, h('h3', null, 'Jij bent de host'),
+      h('p', { class: 'hint' }, 'Code voor de anderen:'), h('div', { class: 'live-code', id: 'liveCodeBig' }, H.code),
+      h('p', { class: 'hint' }, 'Zij openen de app, tikken bij Present scripts op Live, kiezen Meedoen en vullen deze code in. Daarna moet jij ze hieronder toestaan. Het script dat jij bij Present scripts opent, zien zij live.'),
+      h('div', { id: 'livePeers' }, H.peers.size ? [...H.peers.values()].map(p => h('div', { class: 'live-peer' },
+        h('span', { class: 'rec-info' }, p.name + ' · ' + LIVE_ROLES[p.role] + (p.status === 'wacht' ? ' · wacht op toestemming' : '')),
+        p.status === 'wacht'
+          ? [h('button', { class: 'btn small primary', onclick: () => hostApprove(p) }, 'Toestaan'), h('button', { class: 'btn small', onclick: () => hostDeny(p) }, 'Weigeren')]
+          : [h('button', { class: 'btn small', onclick: () => callStart(p, false) }, '📞 Bel'), h('button', { class: 'btn small', onclick: () => callStart(p, true) }, '🎥 Videobel'), h('button', { class: 'btn small danger', onclick: () => { p.tx({ t: 'bye' }); hostDrop(p); } }, 'Verwijderen')])) : h('p', { class: 'hint' }, 'Nog niemand verbonden.')),
+      msg, h('div', { class: 'btn-row' }, h('button', { class: 'btn danger', id: 'liveStop', onclick: liveStopHost }, 'Sessie stoppen'))));
+  } else if (LIVE.client && LIVE.client.connected) {
+    const C = LIVE.client;
+    kids.push(h('section', { class: 'sec' }, h('h3', null, 'Verbonden met ' + C.hostName), h('p', { class: 'hint' }, 'Jij doet mee als: ' + LIVE_ROLES[C.role] + '.'), msg,
+      h('div', { class: 'btn-row' }, h('button', { class: 'btn danger', onclick: liveLeave }, 'Verbreken'))));
+  } else {
+    const wait = !!LIVE.client;
+    const code = h('input', { id: 'liveCode', type: 'text', class: 'grow', placeholder: 'K7M2QX', maxlength: '8', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', 'aria-label': 'Code' });
+    const nm = h('input', { id: 'liveName', type: 'text', class: 'grow', maxlength: '40', autocomplete: 'off', value: liveName(), 'aria-label': 'Jouw naam' });
+    const role = h('select', { id: 'liveRole', 'aria-label': 'Jouw rol' }, Object.entries(LIVE_ROLES).map(([k, v]) => h('option', { value: k }, v)));
+    kids.push(
+      h('p', { class: 'hint' }, 'Koppel andere apparaten aan je presentatie: als tweede scherm, als afstandsbediening, of voor een gast of teamlid. De apparaten praten rechtstreeks met elkaar; een gratis tussenserver helpt ze alleen elkaar te vinden. Jij beslist wie er mee mag doen.'),
+      h('section', { class: 'sec' }, h('h3', null, 'Ik ben de host'), h('p', { class: 'hint' }, 'Dit apparaat presenteert. Je krijgt een code om aan de anderen te geven.'),
+        h('button', { class: 'btn primary', id: 'liveStart', disabled: wait, onclick: liveStartHost }, 'Start live sessie')),
+      h('section', { class: 'sec' }, h('h3', null, 'Meedoen met een host'),
+        h('div', { class: 'row' }, h('label', { for: 'liveCode' }, 'Code'), code),
+        h('div', { class: 'row' }, h('label', { for: 'liveName' }, 'Jouw naam'), nm),
+        h('div', { class: 'row' }, h('label', { for: 'liveRole' }, 'Als'), role),
+        h('button', { class: 'btn primary', id: 'liveJoin', disabled: wait, onclick: () => liveJoin(code.value, nm.value.trim() || 'Apparaat', role.value) }, wait ? 'Bezig…' : 'Verbinden'), msg));
+  }
+  body.replaceChildren(...kids);
+}
+function bindLive() {
+  $('#btnCloseLive').onclick = () => { LIVE.sheet = false; renderLive(); };
+  $('#liveSheet').addEventListener('click', e => { if (e.target.id === 'liveSheet') { LIVE.sheet = false; renderLive(); } });
+}
+
+/* ---------- synchronisatie via een privé-repository op GitHub ---------- */
+const SYNC_PATH = 'scripts-data.json';
+const SYNC_DELAY = 4000, SYNC_POLL = 45000;
+let syncing = false, syncAgain = false, syncTimer = null, syncUi = { state: 'uit', msg: '' };
+function syncOn() { const s = data && data.settings; return !!(s && s.syncRepo && s.syncToken); }
+function parseRepo(v) {
+  const s = String(v || '').trim().replace(/^https?:\/\/(www\.)?github\.com\//i, '').replace(/\.git$/i, '').replace(/\/+$/, '');
+  return /^[\w.-]+\/[\w.-]+$/.test(s) ? s : '';
+}
+function syncDoc(d) { return { series: d.series, scripts: d.scripts, stats: d.stats, tombstones: d.tombstones }; }
+function canon(doc) {
+  const by = (a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+  const n = normalize(doc);
+  return JSON.stringify([n.series.slice().sort(by), n.scripts.slice().sort(by), n.stats.slice().sort(by), Object.keys(n.tombstones).sort().map(k => [k, n.tombstones[k]])]);
+}
+// Voegt jouw gegevens en die uit de repository samen, zonder iets kwijt te raken.
+// Per script wint de nieuwste wijziging; bij een gelijktijdige tekstwijziging blijft de andere versie bewaard als kopie met "(conflict)".
+function mergeSync(local, remote, lastSync) {
+  const L = normalize(local), R = normalize(remote || {});
+  const now = Date.now();
+  const tomb = { ...R.tombstones };
+  for (const [k, v] of Object.entries(L.tombstones)) tomb[k] = Math.max(tomb[k] || 0, v);
+  const newer = (a, b) => ((b.updated || 0) > (a.updated || 0) ? b : a);
+  const series = new Map(R.series.map(s => [s.id, s]));
+  for (const s of L.series) series.set(s.id, series.has(s.id) ? newer(s, series.get(s.id)) : s);
+  const scripts = new Map(R.scripts.map(x => [x.id, x])), copies = [];
+  for (const l of L.scripts) {
+    const r = scripts.get(l.id);
+    if (!r) { scripts.set(l.id, l); continue; }
+    if (l.text !== r.text && l.updated > lastSync && r.updated > lastSync) {
+      const win = r.updated > l.updated ? r : l;
+      scripts.set(l.id, win); copies.push(win === r ? l : r);
+    } else scripts.set(l.id, newer(l, r));
+  }
+  for (const lose of copies) {
+    if ([...scripts.values()].some(x => x.seriesId === lose.seriesId && x.text === lose.text)) continue; // die tekst is er al
+    const id = uid();
+    scripts.set(id, { ...lose, id, title: (lose.title.trim() || 'Video ' + lose.episode) + ' (conflict)', episode: 0, created: now, updated: now });
+  }
+  const stats = new Map(R.stats.map(e => [e.id, e]));
+  for (const e of L.stats) if (!stats.has(e.id)) stats.set(e.id, e);
+  for (const [id, s] of series) { if (tomb[id] && tomb[id] >= (s.updated || 0)) series.delete(id); else delete tomb[id]; }
+  for (const [id, x] of scripts) { if (tomb[id] && tomb[id] >= (x.updated || 0)) scripts.delete(id); else delete tomb[id]; }
+  for (const id of [...stats.keys()]) if (tomb[id]) stats.delete(id);
+  for (const k of Object.keys(tomb)) if (now - tomb[k] > 180 * DAY) delete tomb[k];
+  return normalize({ series: [...series.values()], scripts: [...scripts.values()], stats: [...stats.values()], tombstones: tomb });
+}
+function strToB64(s) {
+  const bytes = new TextEncoder().encode(s); let bin = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return btoa(bin);
+}
+function b64ToStr(b) {
+  const bin = atob(b.replace(/\s/g, '')), bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
+async function ghFetch(method, path, body, accept) {
+  const st = data.settings;
+  const url = 'https://api.github.com/repos/' + st.syncRepo + path + (method === 'GET' ? (path.includes('?') ? '&' : '?') + 't=' + Date.now() : '');
+  let res;
+  try {
+    res = await fetch(url, { method, cache: 'no-store', body: body ? JSON.stringify(body) : undefined,
+      headers: { Authorization: 'Bearer ' + st.syncToken, Accept: accept || 'application/vnd.github+json', ...(body ? { 'Content-Type': 'application/json' } : {}) } });
+  } catch (e) { const err = new Error('offline'); err.offline = true; throw err; }
+  let j = null, t = null;
+  if (accept && res.ok) t = await res.text(); else { try { j = await res.json(); } catch (e) { /* geen json */ } }
+  return { res, j, t };
+}
+function ghError(res, j) {
+  const msg = j && j.message ? String(j.message) : '';
+  if (res.status === 401) return 'De sleutel is ongeldig of verlopen. Maak een nieuwe en plak die bij Instellingen.';
+  if (res.status === 403) return /rate limit/i.test(msg) ? 'GitHub zegt dat je te vaak hebt gesynchroniseerd. Probeer het later opnieuw.' : 'De sleutel heeft hier geen toegang. Controleer of Contents op “Read and write” staat.';
+  if (res.status === 404) return 'Repository niet gevonden, of de sleutel heeft er geen toegang toe. Controleer de naam en de rechten van de sleutel.';
+  return 'GitHub gaf foutcode ' + res.status + (msg ? ': ' + msg : '') + '.';
+}
+async function ghRead() {
+  const { res, j } = await ghFetch('GET', '/contents/' + SYNC_PATH);
+  if (res.status === 200) {
+    let text;
+    if (j.content && j.encoding === 'base64') text = b64ToStr(j.content);
+    else { const raw = await ghFetch('GET', '/contents/' + SYNC_PATH, null, 'application/vnd.github.raw+json'); text = raw.t || ''; }
+    let doc = null; try { doc = JSON.parse(text); } catch (e) { /* hieronder */ }
+    if (!doc || !Array.isArray(doc.scripts)) throw new Error('Het bestand ' + SYNC_PATH + ' in de repository bevat geen scriptgegevens. Verwijder het daar, of kies een lege repository.');
+    return { doc, sha: j.sha };
+  }
+  if (res.status === 404) {
+    const chk = await ghFetch('GET', '');
+    if (chk.res.status === 200) return { doc: null, sha: '' };
+    throw new Error(ghError(chk.res, chk.j));
+  }
+  throw new Error(ghError(res, j));
+}
+async function ghWrite(doc, sha) {
+  const body = { message: 'Synchronisatie ' + new Date().toISOString(), content: strToB64(JSON.stringify(doc)) };
+  if (sha) body.sha = sha;
+  const { res, j } = await ghFetch('PUT', '/contents/' + SYNC_PATH, body);
+  if (res.status === 200 || res.status === 201) return { ok: true };
+  if (res.status === 409 || res.status === 422) return { ok: false };
+  throw new Error(ghError(res, j));
+}
+async function persist() { dirty = true; await saveNow(); }
+function applyMerged(m) {
+  data.series = m.series; data.scripts = m.scripts; data.stats = m.stats; data.tombstones = m.tombstones;
+  if (!ui.sel.creating && ui.sel.scriptId && !getScript(ui.sel.scriptId)) ui.sel = { seriesId: ui.sel.seriesId, scriptId: '', creating: false };
+}
+function refreshAfterRemote() {
+  renderSide(); renderBanners();
+  const a = document.activeElement;
+  const typing = a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && $('#view').contains(a);
+  if (!typing && !P.playing) renderView();
+}
+function scheduleSync(delay) { clearTimeout(syncTimer); syncTimer = setTimeout(() => syncNow(false), delay == null ? SYNC_DELAY : delay); }
+async function syncNow(manual) {
+  if (!syncOn()) return;
+  if (syncing) { syncAgain = true; return; }
+  syncing = true; clearTimeout(syncTimer);
+  if (manual) setSyncUi('bezig');
+  try {
+    let done = false;
+    for (let attempt = 0; attempt < 4 && !done; attempt++) {
+      const rev = localRev;
+      const remote = await ghRead();
+      const merged = mergeSync(syncDoc(data), remote.doc, data.syncMeta.lastSync || 0);
+      const mergedKey = canon(merged);
+      if (!remote.doc || mergedKey !== canon(remote.doc)) {
+        const w = await ghWrite({ app: 'scripts-app', format: 3, updatedAt: new Date().toISOString(), series: merged.series, scripts: merged.scripts, stats: merged.stats, tombstones: merged.tombstones }, remote.sha);
+        if (!w.ok) continue; // er was net een wijziging van een ander apparaat: opnieuw proberen
+      }
+      if (localRev === rev) {
+        const differs = mergedKey !== canon(syncDoc(data));
+        if (differs) applyMerged(merged);
+        data.syncMeta = { lastSync: Date.now(), lastOk: Date.now() };
+        await persist();
+        if (differs) refreshAfterRemote();
+      } else syncAgain = true; // jij typte tijdens het synchroniseren: eerst jouw wijziging ook wegschrijven
+      done = true;
+    }
+    if (!done) throw new Error('De synchronisatie botst steeds met een wijziging van een ander apparaat. Probeer het zo opnieuw.');
+    setSyncUi('ok');
+  } catch (e) {
+    if (e.offline) setSyncUi('offline', 'Geen verbinding; synchroniseert zodra je weer online bent.');
+    else setSyncUi('fout', e.message || String(e));
+  } finally {
+    syncing = false;
+    if (syncAgain) { syncAgain = false; scheduleSync(1500); }
+  }
+}
+function renderSyncLine() {
+  const el = $('#syncLine'); if (!el) return;
+  if (!syncOn()) { el.textContent = ''; el.hidden = true; return; }
+  el.hidden = false;
+  const last = data.syncMeta && data.syncMeta.lastOk;
+  el.textContent = syncUi.state === 'bezig' ? 'Sync: bezig…' : syncUi.state === 'fout' ? 'Sync-fout (zie Instellingen)' : syncUi.state === 'offline' ? 'Sync: offline' : last ? 'Sync: ' + ago(last) : 'Sync: nog niet gedaan';
+  el.className = 'backup-line' + (syncUi.state === 'fout' ? ' overdue' : '');
+}
+function setSyncUi(state, msg) {
+  syncUi = { state, msg: msg || '' };
+  renderSyncLine();
+  const el = $('#syncStatus'); if (!el) return;
+  const last = data.syncMeta && data.syncMeta.lastOk;
+  el.className = 'hint' + (state === 'fout' ? ' err' : '');
+  el.textContent = state === 'bezig' ? 'Bezig met synchroniseren…' : (state === 'fout' || state === 'offline') ? msg
+    : state === 'ok' ? 'Gesynchroniseerd ✓ ' + (last ? ago(last) : '')
+    : syncOn() ? (last ? 'Laatst gesynchroniseerd ' + ago(last) + '.' : 'Nog niet gesynchroniseerd.') : 'Niet verbonden.';
+}
+function refreshSyncButtons() {
+  $('#btnSyncOff').hidden = !syncOn();
+  $('#btnSyncNow').textContent = syncOn() ? 'Opslaan en nu synchroniseren' : 'Verbinden en synchroniseren';
+  setSyncUi(syncUi.state === 'uit' ? 'wacht' : syncUi.state, syncUi.msg);
+}
+function startSync() {
+  setInterval(() => {
+    if (!syncOn()) return;
+    renderSyncLine();
+    if (document.visibilityState === 'visible' && navigator.onLine !== false) syncNow(false);
+  }, SYNC_POLL);
+  addEventListener('online', () => syncNow(false));
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && syncOn()) scheduleSync(800); });
+  if (syncOn()) { setSyncUi('wacht'); syncNow(false); }
+}
+async function connectSync() {
+  const repo = parseRepo($('#setSyncRepo').value), token = $('#setSyncToken').value.trim();
+  const say = t => { const el = $('#syncStatus'); el.className = 'hint err'; el.textContent = t; };
+  if (!repo) { say('Vul de repository in zoals jouwnaam/scripts-data.'); return; }
+  if (!token) { say('Plak de sleutel (token) die je op GitHub hebt gemaakt.'); return; }
+  if (data.settings.syncRepo !== repo) data.syncMeta = { lastSync: 0, lastOk: 0 };
+  data.settings.syncRepo = repo; data.settings.syncToken = token;
+  $('#setSyncRepo').value = repo;
+  await persist(); renderSide();
+  await syncNow(true);
+  refreshSyncButtons();
+}
+async function disconnectSync() {
+  const c = await modal({ title: 'Verbinding verbreken?', text: 'Je scripts blijven op dit apparaat staan, maar ze worden niet meer gesynchroniseerd.', buttons: [{ label: 'Verbreken', value: 'yes', kind: 'danger' }, CANCEL] });
+  if (c.action !== 'yes') return;
+  data.settings.syncRepo = ''; data.settings.syncToken = ''; data.syncMeta = { lastSync: 0, lastOk: 0 };
+  $('#setSyncRepo').value = ''; $('#setSyncToken').value = '';
+  syncUi = { state: 'uit', msg: '' };
+  await persist(); renderSide(); refreshSyncButtons();
+}
+
 /* ---------- back-up en terugzetten ---------- */
 const crcTable = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
 function crc32(b) { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = crcTable[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
@@ -1076,7 +2339,7 @@ function safeName(s, fallback) {
   return (s || fallback).slice(0, 80).trim();
 }
 function exportObject() {
-  const { ytKey, ...settings } = data.settings; // de YouTube-sleutel gaat nooit mee in een back-up
+  const { ytKey, syncToken, syncRepo, ...settings } = data.settings; // sleutels gaan nooit mee in een back-up
   return { app: 'scripts-app', format: 2, exportedAt: new Date().toISOString(), settings, series: data.series, scripts: data.scripts, stats: data.stats };
 }
 function buildBackupZip() {
@@ -1121,10 +2384,10 @@ async function makeBackup() {
 function mergeData(base, inc) {
   const out = JSON.parse(JSON.stringify(base));
   const sIds = new Set(out.series.map(s => s.id));
-  for (const s of inc.series) if (!sIds.has(s.id)) out.series.push(s);
+  for (const s of inc.series) if (!sIds.has(s.id)) { out.series.push(s); delete out.tombstones[s.id]; }
   const idx = new Map(out.scripts.map((x, i) => [x.id, i]));
   for (const x of inc.scripts) {
-    if (!idx.has(x.id)) out.scripts.push(x);
+    if (!idx.has(x.id)) { out.scripts.push(x); delete out.tombstones[x.id]; }
     else if ((x.updated || 0) > (out.scripts[idx.get(x.id)].updated || 0)) out.scripts[idx.get(x.id)] = x;
   }
   const eIds = new Set(out.stats.map(e => e.id));
@@ -1150,9 +2413,15 @@ async function restoreFromFile(file) {
     });
     if (r.action !== 'merge' && r.action !== 'replace') return;
     try { await idbSet('prev', JSON.parse(JSON.stringify(data))); } catch (e) { /* geen ongedaan-maken mogelijk */ }
-    const last = data.lastBackup, key = data.settings.ytKey;
-    data = r.action === 'merge' ? mergeData(data, inc) : { ...inc, collapsed: {} };
-    data.lastBackup = last; data.settings.ytKey = key;
+    const old = data;
+    data = r.action === 'merge' ? mergeData(old, inc) : { ...inc, collapsed: {} };
+    if (r.action !== 'merge') {
+      const keep = new Set([...inc.series, ...inc.scripts, ...inc.stats].map(z => z.id));
+      data.tombstones = { ...old.tombstones };
+      for (const z of [...old.series, ...old.scripts, ...old.stats]) if (!keep.has(z.id)) data.tombstones[z.id] = Date.now();
+      for (const id of keep) delete data.tombstones[id];
+    }
+    keepLocal(old);
     if (ui.sel.scriptId && !getScript(ui.sel.scriptId)) ui.sel = { seriesId: '', scriptId: '', creating: false };
     await commit(); renderAll(); openSettings();
   } catch (e) {
@@ -1164,8 +2433,12 @@ async function undoRestore() {
   if (!prev) return;
   const c = await modal({ title: 'Laatste terugzetting ongedaan maken?', text: 'Je scripts gaan terug naar hoe ze waren vlak vóór het terugzetten.', buttons: [{ label: 'Ongedaan maken', value: 'yes', kind: 'danger' }, CANCEL] });
   if (c.action !== 'yes') return;
-  const last = data.lastBackup, key = data.settings.ytKey;
-  data = normalize(prev); data.lastBackup = last; data.settings.ytKey = key;
+  const old = data, tombs = { ...old.tombstones };
+  data = normalize(prev); keepLocal(old);
+  const now = Date.now();
+  for (const z of [...data.series, ...data.scripts]) if (tombs[z.id]) { z.updated = now; delete tombs[z.id]; }
+  for (const z of data.stats) delete tombs[z.id];
+  data.tombstones = tombs;
   if (ui.sel.scriptId && !getScript(ui.sel.scriptId)) ui.sel = { seriesId: '', scriptId: '', creating: false };
   await commit(); renderAll(); refreshSettingsInfo();
 }
@@ -1174,8 +2447,11 @@ async function undoRestore() {
 function openSettings() {
   const s = data.settings;
   $('#setMenuName').value = s.menuName; $('#setUserName').value = s.userName;
-  $('#setNew').value = s.newDays; $('#setWpm').value = s.wpm; $('#setReviewed').checked = s.showReviewed; $('#setBackupDays').value = s.backupDays;
+  $('#setNew').value = s.newDays; $('#setWpm').value = s.wpm; $('#setCountdown').value = String(s.countdown); $('#setReviewed').checked = s.showReviewed; $('#setBackupDays').value = s.backupDays;
   $('#setYtChannel').value = s.ytChannel; $('#setYtKey').value = s.ytKey;
+  $('#setYtClientId').value = s.ytClientId; $('#pubOrigin').textContent = location.origin;
+  $('#setLiveServer').value = s.liveServer; $('#setSyncRepo').value = s.syncRepo; $('#setSyncToken').value = s.syncToken;
+  refreshSyncButtons();
   $('#originHint').textContent = location.origin + '/*';
   const sel = $('#calScript');
   const cands = data.scripts.filter(x => countWords(x.text) >= 50);
@@ -1217,6 +2493,7 @@ function bindUI() {
   $('#setMenuName').addEventListener('input', e => { data.settings.menuName = e.target.value.slice(0, 60); settingsChanged(); });
   $('#setUserName').addEventListener('input', e => { data.settings.userName = e.target.value.slice(0, 60); settingsChanged(); });
   $('#setNew').addEventListener('change', e => { data.settings.newDays = clampInt(e.target.value, 0, 365, DEFAULTS.newDays); e.target.value = data.settings.newDays; settingsChanged(); });
+  $('#setCountdown').addEventListener('change', e => { data.settings.countdown = Number(e.target.value); settingsChanged(); });
   $('#setWpm').addEventListener('change', e => { data.settings.wpm = clampInt(e.target.value, 60, 300, DEFAULTS.wpm); e.target.value = data.settings.wpm; settingsChanged(); });
   $('#setReviewed').addEventListener('change', e => { data.settings.showReviewed = e.target.checked; settingsChanged(); });
   $('#setBackupDays').addEventListener('change', e => { data.settings.backupDays = clampInt(e.target.value, 1, 90, DEFAULTS.backupDays); e.target.value = data.settings.backupDays; settingsChanged(); refreshSettingsInfo(); });
@@ -1230,6 +2507,11 @@ function bindUI() {
     data.settings.wpm = wpm; $('#setWpm').value = wpm; settingsChanged();
     out.textContent = 'Nieuwe snelheid: ' + wpm + ' woorden per minuut (' + w + ' woorden in ' + Math.floor(sec / 60) + ':' + String(Math.round(sec % 60)).padStart(2, '0') + ').';
   };
+  $('#setLiveServer').addEventListener('change', e => { const v = e.target.value.trim(); data.settings.liveServer = /^wss?:\/\/\S+$/i.test(v) ? v.slice(0, 200) : DEFAULTS.liveServer; e.target.value = data.settings.liveServer; settingsChanged(); });
+  $('#setYtClientId').addEventListener('change', e => { data.settings.ytClientId = e.target.value.trim().slice(0, 120); settingsChanged(); });
+  bindLive();
+  $('#btnSyncNow').onclick = connectSync;
+  $('#btnSyncOff').onclick = disconnectSync;
   $('#btnBackup').onclick = makeBackup;
   $('#btnRestore').onclick = () => $('#fileRestore').click();
   $('#fileRestore').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) restoreFromFile(f); });
@@ -1242,6 +2524,7 @@ function bindUI() {
   data = await loadData();
   bindUI();
   renderAll();
+  startSync();
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { }
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     const had = !!navigator.serviceWorker.controller;

@@ -1,7 +1,7 @@
 // Service worker: houdt de app beschikbaar zonder internet.
 // Strategie: toon direct de opgeslagen versie en haal op de achtergrond de nieuwste op.
 // Een nieuwe versie van de app verschijnt dus bij de tweede keer openen.
-const CACHE = 'scripts-app-v3';
+const CACHE = 'scripts-app-v9';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', event => {
