@@ -61,7 +61,16 @@ h3{font-size:17px;margin-bottom:6px}
 .side-foot{margin-top:auto;padding-top:14px}
 .backup-line{font-size:12.5px;color:var(--muted);padding:0 12px 8px}
 .backup-line.overdue{color:var(--warn-fg);font-weight:650}
-#settingsBtn{border:1px solid var(--line)}
+#settingsBtn,#inboxBtn{border:1px solid var(--line)}
+#inboxBtn{margin-bottom:6px}
+.badge-count{margin-left:auto;min-width:22px;height:22px;border-radius:11px;background:var(--danger);color:#fff;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;padding:0 6px}
+.inbox-item{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:8px 0;background:var(--panel)}
+.inbox-item.unread{border-color:var(--accent);box-shadow:inset 4px 0 0 var(--accent)}
+.inbox-head{display:flex;align-items:center;gap:8px}
+.inbox-time{font-size:12px;white-space:nowrap}
+.inbox-text{white-space:pre-wrap;margin-top:6px;font-size:15px;overflow-wrap:anywhere}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom));z-index:95;background:var(--fg);color:var(--bg);padding:12px 18px;border-radius:999px;max-width:calc(100vw - 32px);font-weight:600;box-shadow:0 8px 30px rgba(0,0,0,.3);cursor:pointer}
+.msg-row{display:flex;gap:6px;align-items:center;margin-top:10px}
 
 #main{overflow-y:auto;-webkit-overflow-scrolling:touch;min-width:0;
   padding:calc(20px + env(safe-area-inset-top)) calc(24px + env(safe-area-inset-right)) calc(48px + env(safe-area-inset-bottom)) 24px}
@@ -174,10 +183,12 @@ h3{font-size:17px;margin-bottom:6px}
   #app{grid-template-columns:1fr;grid-template-rows:auto 1fr}
   #side{flex-direction:row;align-items:center;gap:4px;border-right:0;border-bottom:1px solid var(--line);overflow-x:auto;overflow-y:hidden;padding:calc(8px + env(safe-area-inset-top)) 8px 8px 8px}
   .side-title,.backup-line{display:none}
-  .nav{flex-direction:row;gap:2px}
+  .nav{flex-direction:row;gap:2px;flex-shrink:0}
   .nav-btn{white-space:nowrap;min-height:44px;width:auto}
-  .side-foot{margin:0 0 0 auto;padding:0}
-  #settingsBtn{border:0}
+  .side-foot{margin:0 0 0 auto;padding:0;display:flex;position:sticky;right:0;background:var(--panel);box-shadow:8px 0 0 var(--panel),-10px 0 8px var(--panel)}
+  #settingsBtn,#inboxBtn{border:0;margin:0;width:44px;padding:0;justify-content:center;position:relative}
+  .side-foot .nav-btn>span:nth-child(2){display:none}
+  .badge-count{position:absolute;top:2px;right:0;margin:0;min-width:18px;height:18px;font-size:11px;padding:0 4px}
   #main{padding:16px 16px calc(40px + env(safe-area-inset-bottom)) 16px}
   .tiles{grid-template-columns:1fr}
   .row2{grid-template-columns:90px 1fr}
@@ -189,9 +200,9 @@ h3{font-size:17px;margin-bottom:6px}
 .modal-card p{margin:0 0 12px;color:var(--muted)}
 .field{width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 12px;margin-bottom:12px}
 .modal-actions{display:flex;flex-direction:column;gap:8px}
-#pubSheet,#liveSheet,#settings{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:60;display:flex;align-items:flex-end;justify-content:center}
+#inboxSheet,#pubSheet,#liveSheet,#settings{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:60;display:flex;align-items:flex-end;justify-content:center}
 .sheet-card{background:var(--bg);width:min(640px,100%);max-height:92vh;max-height:92dvh;border-radius:20px 20px 0 0;display:flex;flex-direction:column}
-@media (min-width:700px){#pubSheet,#liveSheet,#settings{align-items:center}.sheet-card{border-radius:20px}}
+@media (min-width:700px){#inboxSheet,#pubSheet,#liveSheet,#settings{align-items:center}.sheet-card{border-radius:20px}}
 .sheet-head{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--line)}
 .sheet-head h2{font-size:20px}
 .sheet-body{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px 18px calc(24px + env(safe-area-inset-bottom))}
@@ -272,6 +283,7 @@ body.focus .script-box{max-height:calc(100dvh - 270px);min-height:200px}
     <div class="side-foot">
       <div id="backupLine" class="backup-line"></div>
       <div id="syncLine" class="backup-line" hidden></div>
+      <button id="inboxBtn" class="nav-btn" aria-label="Inbox"><span aria-hidden="true">🔔</span><span>Inbox</span><span id="inboxBadge" class="badge-count" hidden></span></button>
       <button id="settingsBtn" class="nav-btn"><span aria-hidden="true">⚙︎</span><span>Instellingen</span></button>
     </div>
   </nav>
@@ -404,13 +416,20 @@ body.focus .script-box{max-height:calc(100dvh - 270px);min-height:200px}
     <div class="sheet-body" id="pubBody"></div>
   </div>
 </div>
+<div id="inboxSheet" hidden>
+  <div class="sheet-card" role="dialog" aria-modal="true" aria-label="Inbox">
+    <div class="sheet-head"><h2>Inbox</h2><span><button id="inboxClear" class="btn small">Alles wissen</button> <button id="btnCloseInbox" class="btn primary">Klaar</button></span></div>
+    <div class="sheet-body" id="inboxBody"></div>
+  </div>
+</div>
+<div id="toast" role="status" hidden></div>
 <div id="callPanel" hidden></div>
 <div id="mediaOverlay" hidden></div>
 <div id="modalRoot" hidden></div>
 
 <script>
 'use strict';
-const APP_VERSION = '2.8';
+const APP_VERSION = '2.8.1';
 const STATUS = { open: 'Niet behandeld', bezig: 'Bezig', compleet: 'Compleet' };
 const STATUS_ORDER = ['open', 'bezig', 'compleet'];
 const DAY = 864e5;
@@ -1104,7 +1123,7 @@ function pTime() {
 function pLabel() { const b = $('#pPlay'); if (b) b.textContent = P.playing ? '⏸ Pauze' : (P.elapsed > 0 ? '▶ Verder' : '▶ Start'); }
 async function pWake(on) {
   try {
-    if (on && navigator.wakeLock && !P.lock) P.lock = await navigator.wakeLock.request('screen');
+    if (on && navigator.wakeLock && !P.lock) { P.lock = await navigator.wakeLock.request('screen'); P.lock.addEventListener('release', () => { P.lock = null; }); }
     else if (!on && P.lock) { const l = P.lock; P.lock = null; await l.release(); }
   } catch (e) { P.lock = null; }
 }
@@ -1365,6 +1384,98 @@ async function syncYouTube() {
   finally { btn.disabled = false; }
 }
 
+/*INBOX*//* ---------- inbox: updates, wijzigingen van andere apparaten en berichten van anderen ---------- */
+// De inbox staat alleen op dit apparaat (niet in back-ups en niet in de sync).
+const INBOX = { items: [], open: false, toastT: 0 };
+const CHANGELOG = {
+  '2.8.1': 'Nieuw: deze inbox met updates, wijzigingen van andere apparaten en berichten van anderen. Via Live kun je nu berichten sturen. Verbeterd: het scherm blijft aan nadat je terugkomt in de app tijdens scrollen of opnemen, opnames van verwijderde scripts blijven vindbaar, en op een smal scherm blijven de knoppen Inbox en Instellingen nu zichtbaar.'
+};
+const INBOX_ICON = { update: '⬆️', sync: '🔄', live: '💬', info: 'ℹ️' };
+async function inboxLoad() { try { INBOX.items = (await idbGet('inbox')) || []; } catch (e) { INBOX.items = []; } renderInboxBadge(); }
+function inboxSave() { idbSet('inbox', INBOX.items).catch(() => { }); }
+function inboxAdd(kind, title, text, toast) {
+  if (INBOX.items.some(i => !i.read && i.kind === kind && i.title === title && i.text === text)) return;
+  INBOX.items.unshift({ id: uid(), at: Date.now(), kind, title: str(title, 120), text: str(text, 1500), read: false });
+  if (INBOX.items.length > 100) INBOX.items.length = 100;
+  inboxSave(); renderInboxBadge();
+  if (INBOX.open) renderInbox(new Set());
+  if (toast !== false) showToast(title);
+}
+function showToast(text) {
+  const t = $('#toast'); if (!t) return;
+  t.textContent = '🔔 ' + text; t.hidden = false; clearTimeout(INBOX.toastT);
+  INBOX.toastT = setTimeout(() => { t.hidden = true; }, 4500);
+}
+function renderInboxBadge() {
+  const b = $('#inboxBadge'); if (!b) return;
+  const n = INBOX.items.filter(i => !i.read).length;
+  b.hidden = !n; b.textContent = n > 9 ? '9+' : String(n);
+  const btn = $('#inboxBtn'); if (btn) btn.setAttribute('aria-label', n ? 'Inbox, ' + n + ' ongelezen' : 'Inbox');
+}
+function renderInbox(fresh) {
+  const body = $('#inboxBody'); if (!body) return;
+  if (!INBOX.items.length) { body.replaceChildren(h('p', { class: 'hint' }, 'Je inbox is leeg. Hier komen updates van de app, wijzigingen van je andere apparaten en berichten van anderen.')); return; }
+  body.replaceChildren(...INBOX.items.map(i => h('div', { class: 'inbox-item' + (fresh.has(i.id) ? ' unread' : '') },
+    h('div', { class: 'inbox-head' }, h('span', { 'aria-hidden': 'true' }, INBOX_ICON[i.kind] || 'ℹ️'), h('strong', { class: 'grow' }, i.title), h('span', { class: 'muted inbox-time' }, ago(i.at)),
+      h('button', { class: 'btn small', 'aria-label': 'Verwijderen', onclick: () => { INBOX.items = INBOX.items.filter(z => z.id !== i.id); inboxSave(); renderInboxBadge(); renderInbox(fresh); } }, '✕')),
+    i.text ? h('div', { class: 'inbox-text' }, i.text) : null)));
+}
+function openInbox() {
+  const fresh = new Set(INBOX.items.filter(i => !i.read).map(i => i.id));
+  INBOX.items.forEach(i => { i.read = true; }); inboxSave(); renderInboxBadge();
+  INBOX.open = true; renderInbox(fresh); $('#inboxSheet').hidden = false;
+  const t = $('#toast'); if (t) t.hidden = true;
+}
+function closeInbox() { INBOX.open = false; $('#inboxSheet').hidden = true; }
+async function inboxCheckVersion() {
+  let seen = ''; try { const m = await idbGet('inboxmeta'); seen = m && m.seen; } catch (e) { }
+  if (seen === APP_VERSION) return;
+  if (!seen) inboxAdd('info', 'Welkom bij de inbox', 'Hier komen updates van de app, wijzigingen van je andere apparaten en berichten van anderen.', false);
+  inboxAdd('update', 'Nieuw in versie ' + APP_VERSION, CHANGELOG[APP_VERSION] || 'De app is bijgewerkt.', false);
+  try { await idbSet('inboxmeta', { seen: APP_VERSION }); } catch (e) { }
+}
+// Samenvatting van wat een ander apparaat heeft veranderd, voor de inbox.
+function syncSummary(old, m) {
+  const oldMap = new Map(old.scripts.map(x => [x.id, x])), nowIds = new Set(m.scripts.map(x => x.id));
+  const sName = id => { const s = m.series.find(z => z.id === id) || old.series.find(z => z.id === id); return s ? s.name : '?'; };
+  const lines = [];
+  for (const x of m.scripts) {
+    const o = oldMap.get(x.id), t = sName(x.seriesId) + ' · ' + ((x.title || '').trim() || 'Video ' + x.episode);
+    if (!o) lines.push((/\(conflict\)$/.test(x.title) ? 'Conflictkopie: ' : 'Nieuw: ') + t);
+    else if (o.text !== x.text || o.title !== x.title || o.status !== x.status) lines.push('Gewijzigd: ' + t);
+  }
+  for (const o of old.scripts) if (!nowIds.has(o.id)) lines.push('Verwijderd: ' + sName(o.seriesId) + ' · ' + ((o.title || '').trim() || 'Video ' + o.episode));
+  const ns = m.stats.length - old.stats.length; if (ns > 0) lines.push(ns + ' nieuwe statistiek' + (ns > 1 ? 'en' : ''));
+  return lines;
+}
+function bindInbox() {
+  $('#inboxBtn').onclick = openInbox;
+  $('#btnCloseInbox').onclick = closeInbox;
+  $('#inboxClear').onclick = () => { INBOX.items = []; inboxSave(); renderInboxBadge(); renderInbox(new Set()); };
+  $('#inboxSheet').addEventListener('click', e => { if (e.target.id === 'inboxSheet') closeInbox(); });
+  $('#toast').onclick = openInbox;
+  // iOS zet het scherm-aan-slot uit zodra de app uit beeld gaat; hier vragen we het opnieuw aan.
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { if (P.playing) pWake(true); if (REC.rec) recWake(true); } });
+}
+// Berichten sturen via Live
+function liveSendMsg(text) {
+  text = str(text, 500).trim(); if (!text) return false;
+  if (LIVE.host) { if (!approved().length) { liveMsg('Er is nog niemand verbonden.', true); return false; } broadcast({ t: 'msg', from: liveName(), text }); liveMsg('Bericht verstuurd ✓'); return true; }
+  if (LIVE.client && LIVE.client.connected) { LIVE.client.tx({ t: 'msg', text }); return true; }
+  return false;
+}
+function hostGotMsg(p, m) {
+  const text = str(m.text, 500).trim(); if (!text) return;
+  inboxAdd('live', 'Bericht van ' + p.name, text);
+  for (const q of approved()) if (q !== p) q.tx({ t: 'msg', from: p.name, text });
+}
+function msgRow(idInput, idBtn) {
+  const inp = h('input', { id: idInput, type: 'text', class: 'inp', style: 'min-height:44px;flex:1 1 180px', placeholder: 'Bericht…', maxlength: '500', 'aria-label': 'Bericht' });
+  const send = () => { if (liveSendMsg(inp.value)) inp.value = ''; };
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') send(); });
+  return h('div', { class: 'msg-row' }, inp, h('button', { class: 'btn small primary', id: idBtn, onclick: send }, 'Stuur'));
+}
+
 /*PUB*//* ---------- publiceren op YouTube ---------- */
 // Upload via de officiële YouTube API met jouw eigen Google-inlog. Standaard als "Privé", zodat je het eerst zelf kunt nakijken.
 const PUB = { token: '', exp: 0, xhr: null, busy: false };
@@ -1554,7 +1665,7 @@ function recLabel() {
 }
 async function recWake(on) {
   try {
-    if (on && navigator.wakeLock && !REC.lock) REC.lock = await navigator.wakeLock.request('screen');
+    if (on && navigator.wakeLock && !REC.lock) { REC.lock = await navigator.wakeLock.request('screen'); REC.lock.addEventListener('release', () => { REC.lock = null; }); }
     else if (!on && REC.lock) { const l = REC.lock; REC.lock = null; await l.release(); }
   } catch (e) { REC.lock = null; }
 }
@@ -1648,7 +1759,7 @@ async function renderRecs() {
   const list = (await recMeta()).filter(m => m.scriptId === x.id).sort((a, b) => b.created - a.created);
   const c = $('#pRecCount'); if (c) c.textContent = list.length;
   if (!$('#pRecs')) return;
-  wrap.replaceChildren(...(list.length ? list.map(m => {
+  const item = m => {
     const holder = h('div');
     return h('div', { class: 'rec-item' },
       h('div', { class: 'rec-row' },
@@ -1659,7 +1770,11 @@ async function renderRecs() {
         h('button', { class: 'btn small danger', onclick: () => recDelete(m) }, 'Verwijderen')),
       m.marks && m.marks.length ? h('div', { class: 'hint rec-marks' }, m.marks.map(k => h('div', null, '🚩 ' + fmtClock(k.at) + (k.snip ? ' – ' + k.snip : '')))) : null,
       holder);
-  }) : [h('p', { class: 'hint' }, 'Nog geen opnames bij dit script.')]));
+  };
+  const orphans = (await recMeta()).filter(m => !getScript(m.scriptId)).sort((a, b) => b.created - a.created);
+  if (!$('#pRecs')) return;
+  wrap.replaceChildren(...(list.length ? list.map(item) : [h('p', { class: 'hint' }, 'Nog geen opnames bij dit script.')]),
+    ...(orphans.length ? [h('p', { class: 'hint' }, 'Opnames van scripts die niet meer bestaan (' + orphans.length + '):'), ...orphans.map(item)] : []));
 }
 function recButtons() {
   if (REC.rec) return [h('button', { class: 'btn danger', id: 'pRecStop', onclick: recStop }, '⏹ Stop opname'), h('button', { class: 'btn', id: 'pRecMark', onclick: recMark }, '🚩 Markeer')];
@@ -1751,11 +1866,13 @@ function hostMsg(p, raw) {
   let m; try { m = JSON.parse(raw); } catch (e) { return; }
   if (m.t === 'hello' && p.status === 'wacht') {
     p.name = str(m.name, 40).trim() || 'Apparaat'; p.role = LIVE_ROLES[m.role] ? m.role : 'gast';
-    LIVE.sheet = true; renderLive(); refreshLiveBtn(); return;
+    LIVE.sheet = true; renderLive(); refreshLiveBtn();
+    inboxAdd('live', 'Verzoek om mee te doen', p.name + ' (' + LIVE_ROLES[p.role] + ') wil meedoen met je sessie.'); return;
   }
   if (m.t === 'bye') { hostDrop(p); return; }
   if (p.status !== 'ok') return;
-  if (m.t === 'cmd') hostCmd(p, m);
+  if (m.t === 'msg') hostGotMsg(p, m);
+  else if (m.t === 'cmd') hostCmd(p, m);
   else if (m.t === 'ack') { setPMsg(p.name + ' heeft gezien: ' + str(m.label, 60)); const e = $('#sigAckNote'); if (e) e.textContent = p.name + ' heeft gezien: ' + str(m.label, 60); }
   else if (typeof m.t === 'string' && m.t.startsWith('call-')) callMsg(p, m);
 }
@@ -1869,6 +1986,7 @@ function clientMsg(C, raw) {
     if (C.parts.length === m.n && C.parts.every(x => x != null)) { C.script = { id: m.id, title: str(m.title, 200), episode: m.episode, text: C.parts.join('') }; clientRefill(); }
   } else if (m.t === 'state') { C.state = m; clientApply(); }
   else if (m.t === 'signal') mixerGot(C, m);
+  else if (m.t === 'msg') inboxAdd('live', 'Bericht van ' + (str(m.from, 40) || 'host'), str(m.text, 500));
   else if (m.t === 'peers') { C.peers = Array.isArray(m.list) ? m.list : []; const e = $('#lcPeers'); if (e) e.textContent = clientPeersText(C); }
   else if (m.t === 'info') { const e = $('#lcInfo'); if (e) e.textContent = str(m.msg, 120); }
   else if (typeof m.t === 'string' && m.t.startsWith('call-')) callMsg(C, m);
@@ -1902,6 +2020,7 @@ function clientEnded(msg) {
   clearTimeout(C.to); callEnd(false);
   try { C.dc.onclose = null; C.dc.close(); } catch (e) { } try { C.pc.close(); } catch (e) { } C.sig.onclose = null; C.sig.close();
   const was = C.connected; LIVE.client = null;
+  if (was && msg) inboxAdd('live', 'Live gestopt', msg, false);
   liveMsg(msg || '', true); if (!was && msg) LIVE.sheet = true;
   renderLive(); refreshLiveBtn(); if (ui.view === 'present') renderView();
   if (was && msg) modal({ title: 'Live gestopt', text: msg, buttons: [{ label: 'OK', value: 'ok', kind: 'primary' }] });
@@ -1951,7 +2070,7 @@ function viewLiveClient() {
   }
   bar.append(h('button', { class: 'btn', id: 'lcCallA', onclick: () => callStart(C, false) }, '📞 Bel host'), h('button', { class: 'btn', id: 'lcCallV', onclick: () => callStart(C, true) }, '🎥 Videobel'),
     h('button', { class: 'btn danger', id: 'lcLeave', onclick: liveLeave }, 'Verbreken'), h('span', { id: 'lcTime', class: 'muted', style: 'margin-left:auto;font-variant-numeric:tabular-nums' }));
-  box.append(bar, h('p', { class: 'hint', id: 'lcInfo' }));
+  box.append(bar, msgRow('lcMsgText', 'lcMsgSend'), h('p', { class: 'hint', id: 'lcInfo' }));
   queueMicrotask(() => { clientApply(); sigRender(false); });
   return box;
 }
@@ -1991,7 +2110,7 @@ function callMsg(peer, m) {
   const call = LIVE.call; if (!call || call.peer !== peer) return;
   if (m.t === 'call-answer' && call.pc) call.chain = call.chain.then(() => call.pc.setRemoteDescription(m.sdp)).catch(() => { });
   else if (m.t === 'call-ice' && m.cand) { if (call.pc) call.chain = call.chain.then(() => call.pc.addIceCandidate(m.cand)).catch(() => { }); else call.pending.push(m.cand); }
-  else if (m.t === 'call-end') callEnd(false, peerName(peer) + ' heeft opgehangen.');
+  else if (m.t === 'call-end') { if (call.state === 'inkomend') inboxAdd('live', 'Gemist gesprek', peerName(peer) + ' belde je (' + (call.video ? 'video' : 'audio') + ').'); callEnd(false, peerName(peer) + ' heeft opgehangen.'); }
   else if (m.t === 'call-decline') callEnd(false, peerName(peer) + ' neemt niet op.');
 }
 async function callAccept() {
@@ -2062,6 +2181,7 @@ function renderLive() {
         p.status === 'wacht'
           ? [h('button', { class: 'btn small primary', onclick: () => hostApprove(p) }, 'Toestaan'), h('button', { class: 'btn small', onclick: () => hostDeny(p) }, 'Weigeren')]
           : [h('button', { class: 'btn small', onclick: () => callStart(p, false) }, '📞 Bel'), h('button', { class: 'btn small', onclick: () => callStart(p, true) }, '🎥 Videobel'), h('button', { class: 'btn small danger', onclick: () => { p.tx({ t: 'bye' }); hostDrop(p); } }, 'Verwijderen')])) : h('p', { class: 'hint' }, 'Nog niemand verbonden.')),
+      H.peers.size ? msgRow('liveMsgText', 'liveMsgSend') : null,
       msg, h('div', { class: 'btn-row' }, h('button', { class: 'btn danger', id: 'liveStop', onclick: liveStopHost }, 'Sessie stoppen'))));
   } else if (LIVE.client && LIVE.client.connected) {
     const C = LIVE.client;
@@ -2220,10 +2340,12 @@ async function syncNow(manual) {
       }
       if (localRev === rev) {
         const differs = mergedKey !== canon(syncDoc(data));
-        if (differs) applyMerged(merged);
+        let lines = [];
+        if (differs) { lines = syncSummary(data, merged); applyMerged(merged); }
         data.syncMeta = { lastSync: Date.now(), lastOk: Date.now() };
         await persist();
         if (differs) refreshAfterRemote();
+        if (lines.length) inboxAdd('sync', 'Van een ander apparaat: ' + lines.length + ' wijziging' + (lines.length > 1 ? 'en' : ''), lines.slice(0, 8).join('\n') + (lines.length > 8 ? '\n… en ' + (lines.length - 8) + ' meer' : ''));
       } else syncAgain = true; // jij typte tijdens het synchroniseren: eerst jouw wijziging ook wegschrijven
       done = true;
     }
@@ -2523,14 +2645,15 @@ function bindUI() {
 /* ---------- start ---------- */
 (async function init() {
   data = await loadData();
-  bindUI();
+  await inboxLoad(); await inboxCheckVersion();
+  bindUI(); bindInbox();
   renderAll();
   startSync();
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { }
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     const had = !!navigator.serviceWorker.controller;
     navigator.serviceWorker.register('sw.js').catch(() => { });
-    navigator.serviceWorker.addEventListener('controllerchange', () => { if (had) { updateReady = true; renderBanners(); } });
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (had) { updateReady = true; renderBanners(); inboxAdd('update', 'Update beschikbaar', 'Er staat een nieuwe versie van de app klaar. Tik bovenaan op Herladen om hem te gebruiken.', false); } });
   }
 })();
 </script>
