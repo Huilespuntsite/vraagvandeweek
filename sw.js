@@ -1,13 +1,14 @@
 // Service worker: houdt de app beschikbaar zonder internet.
 // Strategie: toon direct de opgeslagen versie en haal op de achtergrond de nieuwste op.
 // Een nieuwe versie van de app verschijnt dus bij de tweede keer openen.
-const CACHE = 'scripts-app-v9';
+const CACHE = 'scripts-app-v10';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE)
-      .then(cache => cache.addAll(ASSETS.map(u => new Request(u, { cache: 'reload' }))))
+      // Elk bestand apart, zodat een ontbrekend icoon-bestand de installatie van de offline-versie niet blokkeert.
+      .then(cache => Promise.all(ASSETS.map(u => cache.add(new Request(u, { cache: 'reload' })).catch(() => null))))
       .then(() => self.skipWaiting())
   );
 });
