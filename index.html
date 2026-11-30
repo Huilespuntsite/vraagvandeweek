@@ -65,6 +65,10 @@ h3{font-size:17px;margin-bottom:6px}
 #inboxBtn{margin-bottom:6px}
 .badge-count{margin-left:auto;min-width:22px;height:22px;border-radius:11px;background:var(--danger);color:#fff;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;padding:0 6px}
 .inbox-item{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:8px 0;background:var(--panel)}
+.inbox-tabs{display:flex;gap:8px;padding:10px 18px 0}
+.tab-badge{display:inline-block;min-width:18px;height:18px;border-radius:9px;background:var(--danger);color:#fff;font-size:11px;line-height:18px;text-align:center;padding:0 5px;margin-left:4px}
+.inbox-compose{padding:10px 18px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.inbox-item.mine{margin-left:36px;background:var(--accent-soft)}
 .inbox-item.unread{border-color:var(--accent);box-shadow:inset 4px 0 0 var(--accent)}
 .inbox-head{display:flex;align-items:center;gap:8px}
 .inbox-time{font-size:12px;white-space:nowrap}
@@ -419,7 +423,13 @@ body.focus .script-box{max-height:calc(100dvh - 270px);min-height:200px}
 <div id="inboxSheet" hidden>
   <div class="sheet-card" role="dialog" aria-modal="true" aria-label="Inbox">
     <div class="sheet-head"><h2>Inbox</h2><span><button id="inboxClear" class="btn small">Alles wissen</button> <button id="btnCloseInbox" class="btn primary">Klaar</button></span></div>
+    <div class="inbox-tabs" role="tablist"><button id="tabMsg" class="btn" role="tab" aria-pressed="true">Berichten <span id="tabMsgN" class="tab-badge" hidden></span></button><button id="tabUpd" class="btn" role="tab" aria-pressed="false">Updates <span id="tabUpdN" class="tab-badge" hidden></span></button></div>
     <div class="sheet-body" id="inboxBody"></div>
+    <div id="inboxCompose" class="inbox-compose">
+      <div id="inboxHint" class="hint"></div>
+      <div class="msg-row"><input id="inboxMsgText" type="text" class="inp" style="min-height:44px;flex:1 1 180px" placeholder="Schrijf een bericht…" maxlength="500" autocomplete="off" aria-label="Bericht"><button id="inboxMsgSend" class="btn small primary">Stuur</button></div>
+      <button id="inboxOpenLive" class="btn small" style="margin-top:8px" hidden>Live openen</button>
+    </div>
   </div>
 </div>
 <div id="toast" role="status" hidden></div>
@@ -429,7 +439,7 @@ body.focus .script-box{max-height:calc(100dvh - 270px);min-height:200px}
 
 <script>
 'use strict';
-const APP_VERSION = '2.8.1';
+const APP_VERSION = '2.8.2';
 const STATUS = { open: 'Niet behandeld', bezig: 'Bezig', compleet: 'Compleet' };
 const STATUS_ORDER = ['open', 'bezig', 'compleet'];
 const DAY = 864e5;
@@ -1386,47 +1396,75 @@ async function syncYouTube() {
 
 /*INBOX*//* ---------- inbox: updates, wijzigingen van andere apparaten en berichten van anderen ---------- */
 // De inbox staat alleen op dit apparaat (niet in back-ups en niet in de sync).
-const INBOX = { items: [], open: false, toastT: 0 };
+const INBOX = { items: [], open: false, toastT: 0, tab: 'berichten', fresh: new Set(), toastKind: 'live' };
 const CHANGELOG = {
+  '2.8.2': 'Nieuw: de inbox heeft nu twee tabbladen. Berichten voor wat anderen sturen, met een vak om zelf te antwoorden, en Updates voor app-updates en wijzigingen van je andere apparaten.',
   '2.8.1': 'Nieuw: deze inbox met updates, wijzigingen van andere apparaten en berichten van anderen. Via Live kun je nu berichten sturen. Verbeterd: het scherm blijft aan nadat je terugkomt in de app tijdens scrollen of opnemen, opnames van verwijderde scripts blijven vindbaar, en op een smal scherm blijven de knoppen Inbox en Instellingen nu zichtbaar.'
 };
 const INBOX_ICON = { update: '⬆️', sync: '🔄', live: '💬', info: 'ℹ️' };
 async function inboxLoad() { try { INBOX.items = (await idbGet('inbox')) || []; } catch (e) { INBOX.items = []; } renderInboxBadge(); }
 function inboxSave() { idbSet('inbox', INBOX.items).catch(() => { }); }
-function inboxAdd(kind, title, text, toast) {
-  if (INBOX.items.some(i => !i.read && i.kind === kind && i.title === title && i.text === text)) return;
-  INBOX.items.unshift({ id: uid(), at: Date.now(), kind, title: str(title, 120), text: str(text, 1500), read: false });
+function tabOf(kind) { return kind === 'live' ? 'berichten' : 'updates'; }
+function inboxAdd(kind, title, text, toast, own) {
+  if (!own && INBOX.items.some(i => !i.read && i.kind === kind && i.title === title && i.text === text)) return;
+  const it = { id: uid(), at: Date.now(), kind, title: str(title, 120), text: str(text, 1500), read: !!own };
+  if (own) it.mine = true;
+  if (INBOX.open && tabOf(kind) === INBOX.tab) { it.read = true; INBOX.fresh.add(it.id); }
+  INBOX.items.unshift(it);
   if (INBOX.items.length > 100) INBOX.items.length = 100;
   inboxSave(); renderInboxBadge();
-  if (INBOX.open) renderInbox(new Set());
-  if (toast !== false) showToast(title);
+  if (INBOX.open) renderInbox();
+  if (!own && toast !== false && !(INBOX.open && tabOf(kind) === INBOX.tab)) showToast(title, kind);
 }
-function showToast(text) {
+function showToast(text, kind) {
   const t = $('#toast'); if (!t) return;
+  INBOX.toastKind = kind || 'live';
   t.textContent = '🔔 ' + text; t.hidden = false; clearTimeout(INBOX.toastT);
   INBOX.toastT = setTimeout(() => { t.hidden = true; }, 4500);
 }
+function inboxCount(tab) { return INBOX.items.filter(i => !i.read && tabOf(i.kind) === tab).length; }
 function renderInboxBadge() {
-  const b = $('#inboxBadge'); if (!b) return;
-  const n = INBOX.items.filter(i => !i.read).length;
-  b.hidden = !n; b.textContent = n > 9 ? '9+' : String(n);
-  const btn = $('#inboxBtn'); if (btn) btn.setAttribute('aria-label', n ? 'Inbox, ' + n + ' ongelezen' : 'Inbox');
+  const set = (id, n) => { const b = $(id); if (b) { b.hidden = !n; b.textContent = n > 9 ? '9+' : String(n); } };
+  const m = inboxCount('berichten'), u = inboxCount('updates');
+  set('#inboxBadge', m + u); set('#tabMsgN', m); set('#tabUpdN', u);
+  const btn = $('#inboxBtn'); if (btn) btn.setAttribute('aria-label', m + u ? 'Inbox, ' + (m + u) + ' ongelezen' : 'Inbox');
 }
-function renderInbox(fresh) {
+function inboxCanSend() { return !!((LIVE.host && approved().length) || (LIVE.client && LIVE.client.connected)); }
+function renderCompose() {
+  const box = $('#inboxCompose'); if (!box) return;
+  box.hidden = INBOX.tab !== 'berichten';
+  const can = inboxCanSend(), hint = $('#inboxHint'), live = $('#inboxOpenLive');
+  $('#inboxMsgText').disabled = !can; $('#inboxMsgSend').disabled = !can; live.hidden = can;
+  hint.textContent = can
+    ? (LIVE.host ? 'Gaat naar iedereen in je sessie (' + approved().length + ').' : 'Gaat naar de host (' + LIVE.client.hostName + '), die het doorgeeft aan de anderen.')
+    : 'Je bent niet verbonden met Live, dus je kunt nog geen berichten sturen. Start of join een sessie bij Present scripts → Live.';
+}
+function renderInbox() {
   const body = $('#inboxBody'); if (!body) return;
-  if (!INBOX.items.length) { body.replaceChildren(h('p', { class: 'hint' }, 'Je inbox is leeg. Hier komen updates van de app, wijzigingen van je andere apparaten en berichten van anderen.')); return; }
-  body.replaceChildren(...INBOX.items.map(i => h('div', { class: 'inbox-item' + (fresh.has(i.id) ? ' unread' : '') },
-    h('div', { class: 'inbox-head' }, h('span', { 'aria-hidden': 'true' }, INBOX_ICON[i.kind] || 'ℹ️'), h('strong', { class: 'grow' }, i.title), h('span', { class: 'muted inbox-time' }, ago(i.at)),
-      h('button', { class: 'btn small', 'aria-label': 'Verwijderen', onclick: () => { INBOX.items = INBOX.items.filter(z => z.id !== i.id); inboxSave(); renderInboxBadge(); renderInbox(fresh); } }, '✕')),
+  const tab = INBOX.tab;
+  $('#tabMsg').setAttribute('aria-pressed', String(tab === 'berichten')); $('#tabUpd').setAttribute('aria-pressed', String(tab === 'updates'));
+  renderCompose();
+  let list = INBOX.items.filter(i => tabOf(i.kind) === tab);
+  if (!list.length) { body.replaceChildren(h('p', { class: 'hint' }, tab === 'berichten' ? 'Nog geen berichten. Berichten van de host, teamleden en gasten komen hier, en je kunt hieronder zelf een bericht sturen als je met Live verbonden bent.' : 'Nog geen updates. Hier komen app-updates en wijzigingen van je andere apparaten.')); return; }
+  if (tab === 'berichten') list = list.slice().reverse();
+  body.replaceChildren(...list.map(i => h('div', { class: 'inbox-item' + (INBOX.fresh.has(i.id) ? ' unread' : '') + (i.mine ? ' mine' : '') },
+    h('div', { class: 'inbox-head' }, h('span', { 'aria-hidden': 'true' }, i.mine ? '➡️' : INBOX_ICON[i.kind] || 'ℹ️'), h('strong', { class: 'grow' }, i.title), h('span', { class: 'muted inbox-time' }, ago(i.at)),
+      h('button', { class: 'btn small', 'aria-label': 'Verwijderen', onclick: () => { INBOX.items = INBOX.items.filter(z => z.id !== i.id); inboxSave(); renderInboxBadge(); renderInbox(); } }, '✕')),
     i.text ? h('div', { class: 'inbox-text' }, i.text) : null)));
+  if (tab === 'berichten') body.scrollTop = body.scrollHeight;
 }
-function openInbox() {
-  const fresh = new Set(INBOX.items.filter(i => !i.read).map(i => i.id));
-  INBOX.items.forEach(i => { i.read = true; }); inboxSave(); renderInboxBadge();
-  INBOX.open = true; renderInbox(fresh); $('#inboxSheet').hidden = false;
+function setInboxTab(tab) {
+  INBOX.tab = tab;
+  INBOX.fresh = new Set(INBOX.items.filter(i => !i.read && tabOf(i.kind) === tab).map(i => i.id));
+  INBOX.items.forEach(i => { if (tabOf(i.kind) === tab) i.read = true; });
+  inboxSave(); renderInboxBadge(); renderInbox();
+}
+function openInbox(tab) {
+  if (typeof tab !== 'string') tab = INBOX.toastKind && !$('#toast').hidden ? tabOf(INBOX.toastKind) : (inboxCount('berichten') ? 'berichten' : inboxCount('updates') ? 'updates' : INBOX.tab);
+  INBOX.open = true; $('#inboxSheet').hidden = false; setInboxTab(tab);
   const t = $('#toast'); if (t) t.hidden = true;
 }
-function closeInbox() { INBOX.open = false; $('#inboxSheet').hidden = true; }
+function closeInbox() { INBOX.open = false; INBOX.fresh = new Set(); $('#inboxSheet').hidden = true; }
 async function inboxCheckVersion() {
   let seen = ''; try { const m = await idbGet('inboxmeta'); seen = m && m.seen; } catch (e) { }
   if (seen === APP_VERSION) return;
@@ -1449,19 +1487,25 @@ function syncSummary(old, m) {
   return lines;
 }
 function bindInbox() {
-  $('#inboxBtn').onclick = openInbox;
+  $('#inboxBtn').onclick = () => openInbox();
+  $('#tabMsg').onclick = () => setInboxTab('berichten');
+  $('#tabUpd').onclick = () => setInboxTab('updates');
+  const send = () => { const i = $('#inboxMsgText'); if (liveSendMsg(i.value)) { i.value = ''; i.focus(); } };
+  $('#inboxMsgSend').onclick = send;
+  $('#inboxMsgText').addEventListener('keydown', e => { if (e.key === 'Enter') send(); });
+  $('#inboxOpenLive').onclick = () => { closeInbox(); go('present'); openLive(); };
   $('#btnCloseInbox').onclick = closeInbox;
-  $('#inboxClear').onclick = () => { INBOX.items = []; inboxSave(); renderInboxBadge(); renderInbox(new Set()); };
+  $('#inboxClear').onclick = () => { INBOX.items = INBOX.items.filter(i => tabOf(i.kind) !== INBOX.tab); inboxSave(); renderInboxBadge(); renderInbox(); };
   $('#inboxSheet').addEventListener('click', e => { if (e.target.id === 'inboxSheet') closeInbox(); });
-  $('#toast').onclick = openInbox;
+  $('#toast').onclick = () => openInbox();
   // iOS zet het scherm-aan-slot uit zodra de app uit beeld gaat; hier vragen we het opnieuw aan.
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { if (P.playing) pWake(true); if (REC.rec) recWake(true); } });
 }
 // Berichten sturen via Live
 function liveSendMsg(text) {
   text = str(text, 500).trim(); if (!text) return false;
-  if (LIVE.host) { if (!approved().length) { liveMsg('Er is nog niemand verbonden.', true); return false; } broadcast({ t: 'msg', from: liveName(), text }); liveMsg('Bericht verstuurd ✓'); return true; }
-  if (LIVE.client && LIVE.client.connected) { LIVE.client.tx({ t: 'msg', text }); return true; }
+  if (LIVE.host) { if (!approved().length) { liveMsg('Er is nog niemand verbonden.', true); return false; } broadcast({ t: 'msg', from: liveName(), text }); liveMsg('Bericht verstuurd ✓'); inboxAdd('live', 'Jij', text, false, true); return true; }
+  if (LIVE.client && LIVE.client.connected) { LIVE.client.tx({ t: 'msg', text }); inboxAdd('live', 'Jij', text, false, true); return true; }
   return false;
 }
 function hostGotMsg(p, m) {
@@ -2164,7 +2208,7 @@ function renderCall(note) {
 /* ----- scherm met knoppen ----- */
 function liveLabel() { return LIVE.client && LIVE.client.connected ? 'Live: verbonden' : LIVE.host ? 'Live: ' + LIVE.host.code + ' (' + approved().length + ')' : 'Live'; }
 function liveBtn() { return h('button', { class: 'btn small', id: 'pLive', onclick: openLive }, liveLabel()); }
-function refreshLiveBtn() { const b = $('#pLive'); if (b) b.textContent = liveLabel(); refreshSigBar(); }
+function refreshLiveBtn() { const b = $('#pLive'); if (b) b.textContent = liveLabel(); refreshSigBar(); if (INBOX.open) renderCompose(); }
 function openLive() { LIVE.sheet = true; renderLive(); }
 function renderLive() {
   const sh = $('#liveSheet'); if (!sh) return;
