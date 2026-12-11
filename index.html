@@ -65,6 +65,9 @@ h3{font-size:17px;margin-bottom:6px}
 #inboxBtn{margin-bottom:6px}
 .badge-count{margin-left:auto;min-width:22px;height:22px;border-radius:11px;background:var(--danger);color:#fff;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;padding:0 6px}
 .inbox-item{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:8px 0;background:var(--panel)}
+.prog-row{display:grid;gap:6px}.prog-head{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:space-between;align-items:baseline}
+.prog-bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden}.prog-bar span{display:block;height:100%;background:var(--accent)}
+.quick-row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
 .inbox-tabs{display:flex;gap:8px;padding:10px 18px 0}
 .tab-badge{display:inline-block;min-width:18px;height:18px;border-radius:9px;background:var(--danger);color:#fff;font-size:11px;line-height:18px;text-align:center;padding:0 5px;margin-left:4px}
 .inbox-compose{padding:10px 18px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
@@ -427,6 +430,7 @@ body.focus .script-box{max-height:calc(100dvh - 270px);min-height:200px}
     <div class="sheet-body" id="inboxBody"></div>
     <div id="inboxCompose" class="inbox-compose">
       <div id="inboxHint" class="hint"></div>
+      <div id="inboxQuick" class="quick-row" hidden></div>
       <div class="msg-row"><input id="inboxMsgText" type="text" class="inp" style="min-height:44px;flex:1 1 180px" placeholder="Schrijf een bericht…" maxlength="500" autocomplete="off" aria-label="Bericht"><button id="inboxMsgSend" class="btn small primary">Stuur</button></div>
       <button id="inboxOpenLive" class="btn small" style="margin-top:8px" hidden>Live openen</button>
     </div>
@@ -439,7 +443,7 @@ body.focus .script-box{max-height:calc(100dvh - 270px);min-height:200px}
 
 <script>
 'use strict';
-const APP_VERSION = '2.8.2';
+const APP_VERSION = '2.9.0';
 const STATUS = { open: 'Niet behandeld', bezig: 'Bezig', compleet: 'Compleet' };
 const STATUS_ORDER = ['open', 'bezig', 'compleet'];
 const DAY = 864e5;
@@ -826,6 +830,16 @@ function viewHome() {
       h('button', { class: 'btn small', onclick: () => openInPresent(x) }, 'Presenteer ›')));
   }
 
+  if (data.series.length && data.scripts.length) {
+    box.append(h('h2', { class: 'sec-title' }, 'Voortgang per serie'));
+    box.append(h('div', { class: 'card stack' }, data.series.map(sr => {
+      const l = data.scripts.filter(x => x.seriesId === sr.id), n = l.length; if (!n) return null;
+      const c = l.filter(x => x.status === 'compleet').length, b = l.filter(x => x.status === 'bezig').length, w = l.reduce((a, x) => a + countWords(x.text), 0);
+      return h('div', { class: 'prog-row' },
+        h('div', { class: 'prog-head' }, h('strong', null, sr.name), h('span', { class: 'muted' }, c + ' van ' + n + ' compleet · ' + b + ' bezig · ' + (w ? '± ' + fmtDuration(w) : 'nog leeg'))),
+        h('div', { class: 'prog-bar', role: 'img', 'aria-label': Math.round(c / n * 100) + '% compleet' }, h('span', { style: 'width:' + (c / n * 100) + '%' })));
+    })));
+  }
   box.append(h('h2', { class: 'sec-title' }, 'Kanaal content'));
   const rows = data.stats.slice().sort((a, b) => b.date - a.date);
   if (!rows.length) {
@@ -973,6 +987,45 @@ function updateMkStats() {
   const x = selScript(); const text = x ? x.text : ui.mkText; const w = countWords(text);
   el.textContent = w ? w + ' woorden · ± ' + fmtDuration(w) + ' bij ' + data.settings.wpm + ' woorden per minuut' : 'Nog leeg';
 }
+const HIST = { last: {}, chain: Promise.resolve() };
+function histNote(id, old) {
+  const now = Date.now(); old = String(old || '');
+  if (!old.trim() || now - (HIST.last[id] || 0) < 120000) return;
+  HIST.last[id] = now;
+  HIST.chain = HIST.chain.then(async () => {
+    let l = []; try { l = (await idbGet('hist:' + id)) || []; } catch (e) { }
+    if (l[0] && l[0].text === old) return;
+    l.unshift({ at: now, text: old }); if (l.length > 15) l.length = 15;
+    try { await idbSet('hist:' + id, l); } catch (e) { }
+  }).catch(() => { });
+  return HIST.chain;
+}
+async function histList(id) { await HIST.chain; try { return (await idbGet('hist:' + id)) || []; } catch (e) { return []; } }
+async function openHistory() {
+  const cur = selScript(); if (!cur) return;
+  const l = await histList(cur.id);
+  if (!l.length) { await modal({ title: 'Eerdere versies', text: 'Er zijn nog geen eerdere versies. Ze worden automatisch bewaard terwijl je schrijft (ongeveer elke twee minuten).', buttons: [{ label: 'OK', value: 'ok', kind: 'primary' }] }); return; }
+  const shown = l.slice(0, 6);
+  const r = await modal({ title: 'Eerdere versies', text: 'Kies een versie om te herstellen. Je huidige tekst wordt eerst zelf als versie bewaard.',
+    buttons: [...shown.map((v, i) => ({ label: new Date(v.at).toLocaleString('nl-NL', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + ' · ' + countWords(v.text) + ' woorden', value: 'v' + i })), CANCEL] });
+  if (!r.action) return;
+  const v = shown[Number(r.action.slice(1))]; if (!v) return;
+  HIST.last[cur.id] = 0; await histNote(cur.id, cur.text);
+  cur.text = v.text; touch(cur); const ta = $('#mkText'); if (ta) ta.value = cur.text; updateMkStats();
+  const m = $('#mkState'); if (m) { m.className = 'msg'; m.textContent = 'Versie hersteld ✓'; }
+}
+function duplicateScript() {
+  const cur = selScript(); if (!cur) return;
+  const now = Date.now(), n = { id: uid(), seriesId: cur.seriesId, episode: nextEpisode(cur.seriesId), title: (cur.title || '').trim() ? cur.title.trim() + ' (kopie)' : '', text: cur.text, status: 'open', reviewed: false, videoId: '', created: now, updated: now };
+  data.scripts.push(n); ui.sel = { seriesId: n.seriesId, scriptId: n.id, creating: false }; commit(); renderAll();
+}
+async function exportScript() {
+  const cur = selScript(); if (!cur) return;
+  const name = safeName(scriptName(cur), 'script') + '.txt';
+  const blob = new Blob([scriptName(cur) + '\n\n' + cur.text + '\n'], { type: 'text/plain' });
+  try { const file = new File([blob], name, { type: 'text/plain' }); if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: name }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+  recDownload(blob, name);
+}
 function touch(x) { x.updated = Date.now(); scheduleSave(); }
 // Een nieuw script wordt aangemaakt zodra er een titel of tekst is en het nummer klopt.
 function maybeCreate() {
@@ -985,7 +1038,7 @@ function maybeCreate() {
   data.scripts.push(x);
   ui.sel.scriptId = x.id; ui.sel.creating = false;
   scheduleSave(); refreshEpisodeSelect();
-  const d = $('#mkDelete'); if (d) d.hidden = false;
+  for (const i of ['#mkDelete', '#mkHist', '#mkDup', '#mkExport']) { const d = $(i); if (d) d.hidden = false; }
   showErr(''); updateMkStats();
   return true;
 }
@@ -1010,7 +1063,7 @@ function makeForm() {
   });
   ta.addEventListener('input', () => {
     const cur = selScript();
-    if (cur) { cur.text = ta.value; touch(cur); }
+    if (cur) { histNote(cur.id, cur.text); cur.text = ta.value; touch(cur); }
     else { ui.mkText = ta.value; maybeCreate(); }
     updateMkStats();
   });
@@ -1027,10 +1080,14 @@ function makeForm() {
     const c = await modal({ title: 'Script verwijderen?', text: '“' + scriptName(cur) + '” wordt verwijderd. Dit kun je niet ongedaan maken.', buttons: [{ label: 'Verwijderen', value: 'yes', kind: 'danger' }, CANCEL] });
     if (c.action !== 'yes') return;
     data.scripts = data.scripts.filter(t => t.id !== cur.id);
+    idbSet('hist:' + cur.id, []).catch(() => { });
     tombstone(cur.id);
     ui.sel.scriptId = ''; scheduleSave(); renderAll();
   } }, 'Verwijderen');
 
+  const hist = h('button', { class: 'btn small', id: 'mkHist', hidden: !x, onclick: openHistory }, 'Eerdere versies');
+  const dup = h('button', { class: 'btn small', id: 'mkDup', hidden: !x, onclick: duplicateScript }, 'Dupliceren');
+  const exp = h('button', { class: 'btn small', id: 'mkExport', hidden: !x, onclick: exportScript }, 'Delen/exporteren');
   const insertCue = label => {
     const a = ta.selectionStart == null ? ta.value.length : ta.selectionStart, b = ta.selectionEnd == null ? a : ta.selectionEnd;
     const before = ta.value.slice(0, a), after = ta.value.slice(b);
@@ -1056,7 +1113,7 @@ function makeForm() {
     cuebar,
     ta,
     h('p', { class: 'stat-line', id: 'mkStats' }),
-    h('div', { class: 'actions' }, h('div', { class: 'left' }, save, h('span', { class: 'msg', id: 'mkState', 'aria-live': 'polite' })), h('div', { class: 'right' }, del)));
+    h('div', { class: 'actions' }, h('div', { class: 'left' }, save, h('span', { class: 'msg', id: 'mkState', 'aria-live': 'polite' })), h('div', { class: 'right' }, hist, dup, exp, del)));
   queueMicrotask(updateMkStats);
   return form;
 }
@@ -1398,6 +1455,15 @@ async function syncYouTube() {
 // De inbox staat alleen op dit apparaat (niet in back-ups en niet in de sync).
 const INBOX = { items: [], open: false, toastT: 0, tab: 'berichten', fresh: new Set(), toastKind: 'live' };
 const CHANGELOG = {
+  '2.9.0': 'Nieuw bij Make scripts: Eerdere versies (herstel een oudere tekst van je script, er worden automatisch versies bewaard), Dupliceren (kopie als volgende aflevering) en Delen of exporteren als tekstbestand. Nieuw op Home: voortgang per serie met balk, aantallen en totale duur.',
+  '2.8.3': 'Nieuw: snelle antwoorden in de inbox (Klaar, Even wachten, Opnieuw, Ok, Dank je) met één tik versturen. Alle updates staan nu in het tabblad Updates, ook de oudere versies onder "Alle updates".',
+  '2.8': 'Verbeterd: het icoon voor op het beginscherm is hersteld en zit nu ook in de app zelf.',
+  '2.7': 'Nieuw bij Present scripts: aftellen voor het starten, spiegelmodus, voortgangsbalk en bediening met het toetsenbord.',
+  '2.6': 'Nieuw: rol Mixer-bediener in Live met een apart signaal, YouTube Publisher en markeringen tijdens het opnemen.',
+  '2.5': 'Nieuw: Preset media (plaatje, filmpje of geluid met één tik).',
+  '2.4': 'Nieuw: Live via WebRTC: een tweede apparaat koppelen, remote control, teams en bellen met een gast.',
+  '2.3': 'Nieuw: opnames maken tijdens het presenteren.',
+  '2.2': 'Nieuw: synchronisatie tussen de oude en de nieuwe website via GitHub, en verbeterd presenteren met automatisch scrollen, retakes en cues.',
   '2.8.2': 'Nieuw: de inbox heeft nu twee tabbladen. Berichten voor wat anderen sturen, met een vak om zelf te antwoorden, en Updates voor app-updates en wijzigingen van je andere apparaten.',
   '2.8.1': 'Nieuw: deze inbox met updates, wijzigingen van andere apparaten en berichten van anderen. Via Live kun je nu berichten sturen. Verbeterd: het scherm blijft aan nadat je terugkomt in de app tijdens scrollen of opnemen, opnames van verwijderde scripts blijven vindbaar, en op een smal scherm blijven de knoppen Inbox en Instellingen nu zichtbaar.'
 };
@@ -1435,6 +1501,7 @@ function renderCompose() {
   box.hidden = INBOX.tab !== 'berichten';
   const can = inboxCanSend(), hint = $('#inboxHint'), live = $('#inboxOpenLive');
   $('#inboxMsgText').disabled = !can; $('#inboxMsgSend').disabled = !can; live.hidden = can;
+  $('#inboxQuick').hidden = !can;
   hint.textContent = can
     ? (LIVE.host ? 'Gaat naar iedereen in je sessie (' + approved().length + ').' : 'Gaat naar de host (' + LIVE.client.hostName + '), die het doorgeeft aan de anderen.')
     : 'Je bent niet verbonden met Live, dus je kunt nog geen berichten sturen. Start of join een sessie bij Present scripts → Live.';
@@ -1445,12 +1512,17 @@ function renderInbox() {
   $('#tabMsg').setAttribute('aria-pressed', String(tab === 'berichten')); $('#tabUpd').setAttribute('aria-pressed', String(tab === 'updates'));
   renderCompose();
   let list = INBOX.items.filter(i => tabOf(i.kind) === tab);
-  if (!list.length) { body.replaceChildren(h('p', { class: 'hint' }, tab === 'berichten' ? 'Nog geen berichten. Berichten van de host, teamleden en gasten komen hier, en je kunt hieronder zelf een bericht sturen als je met Live verbonden bent.' : 'Nog geen updates. Hier komen app-updates en wijzigingen van je andere apparaten.')); return; }
+  if (!list.length && tab === 'berichten') { body.replaceChildren(h('p', { class: 'hint' }, 'Nog geen berichten. Berichten van de host, teamleden en gasten komen hier, en je kunt hieronder zelf een bericht sturen als je met Live verbonden bent.')); return; }
   if (tab === 'berichten') list = list.slice().reverse();
   body.replaceChildren(...list.map(i => h('div', { class: 'inbox-item' + (INBOX.fresh.has(i.id) ? ' unread' : '') + (i.mine ? ' mine' : '') },
     h('div', { class: 'inbox-head' }, h('span', { 'aria-hidden': 'true' }, i.mine ? '➡️' : INBOX_ICON[i.kind] || 'ℹ️'), h('strong', { class: 'grow' }, i.title), h('span', { class: 'muted inbox-time' }, ago(i.at)),
       h('button', { class: 'btn small', 'aria-label': 'Verwijderen', onclick: () => { INBOX.items = INBOX.items.filter(z => z.id !== i.id); inboxSave(); renderInboxBadge(); renderInbox(); } }, '✕')),
     i.text ? h('div', { class: 'inbox-text' }, i.text) : null)));
+  if (tab === 'updates') {
+    if (!list.length) body.replaceChildren(h('p', { class: 'hint' }, 'Nog geen nieuwe updates of wijzigingen van je andere apparaten.'));
+    body.append(h('h3', { style: 'margin:18px 0 8px' }, 'Alle updates'),
+      ...Object.keys(CHANGELOG).map(v => h('div', { class: 'inbox-item' }, h('div', { class: 'inbox-head' }, h('span', { 'aria-hidden': 'true' }, '⬆️'), h('strong', { class: 'grow' }, 'Versie ' + v), v === APP_VERSION ? h('span', { class: 'muted inbox-time' }, 'huidig') : null), h('div', { class: 'inbox-text' }, CHANGELOG[v]))));
+  }
   if (tab === 'berichten') body.scrollTop = body.scrollHeight;
 }
 function setInboxTab(tab) {
@@ -1491,6 +1563,7 @@ function bindInbox() {
   $('#tabMsg').onclick = () => setInboxTab('berichten');
   $('#tabUpd').onclick = () => setInboxTab('updates');
   const send = () => { const i = $('#inboxMsgText'); if (liveSendMsg(i.value)) { i.value = ''; i.focus(); } };
+  $('#inboxQuick').replaceChildren(...['Klaar', 'Even wachten', 'Opnieuw', 'Ok', 'Dank je'].map(q => h('button', { class: 'btn small', onclick: () => { liveSendMsg(q); } }, q)));
   $('#inboxMsgSend').onclick = send;
   $('#inboxMsgText').addEventListener('keydown', e => { if (e.key === 'Enter') send(); });
   $('#inboxOpenLive').onclick = () => { closeInbox(); go('present'); openLive(); };
