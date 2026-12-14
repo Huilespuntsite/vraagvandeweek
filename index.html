@@ -256,14 +256,9 @@ h3{font-size:17px;margin-bottom:6px}
 .call-note{margin:0 0 8px;font-weight:650}
 .call-video{width:100%;border-radius:12px;background:#000;margin-bottom:8px}
 .script-box.lc{scroll-behavior:smooth}
-.cue.media{cursor:pointer;background:var(--accent);color:var(--accent-fg)}
+.cue.media{background:var(--accent);color:var(--accent-fg)}
 .cue.media::before{content:"▶ "}
-.media-chip{display:inline-flex;gap:2px;margin:4px 6px 4px 0}
-#mediaOverlay{position:fixed;inset:0;background:#000;z-index:90;display:flex;align-items:center;justify-content:center}
-.media-el{max-width:100%;max-height:100%;object-fit:contain}
-.media-el.audio{width:min(520px,90%)}
-.media-close{position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px;min-height:48px}
-.media-name{position:absolute;left:16px;bottom:calc(12px + env(safe-area-inset-bottom));color:#fff;opacity:.8}
+.mk-media li{display:flex;gap:6px;align-items:center;margin:6px 0;list-style:none}.mk-media li .grow{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
 .script-box.mirror{transform:scaleX(-1)}
 .pprog{height:5px;border-radius:3px;background:var(--line);margin-top:6px;overflow:hidden}
 .pprog>div{height:100%;width:0;background:var(--accent)}
@@ -438,12 +433,11 @@ body.focus .script-box{max-height:calc(100dvh - 270px);min-height:200px}
 </div>
 <div id="toast" role="status" hidden></div>
 <div id="callPanel" hidden></div>
-<div id="mediaOverlay" hidden></div>
 <div id="modalRoot" hidden></div>
 
 <script>
 'use strict';
-const APP_VERSION = '2.9.0';
+const APP_VERSION = '2.10.0';
 const STATUS = { open: 'Niet behandeld', bezig: 'Bezig', compleet: 'Compleet' };
 const STATUS_ORDER = ['open', 'bezig', 'compleet'];
 const DAY = 864e5;
@@ -1096,21 +1090,37 @@ function makeForm() {
     const pos = (before + ins).length; ta.focus(); try { ta.setSelectionRange(pos, pos); } catch (e) { }
     ta.dispatchEvent(new Event('input'));
   };
-  const mediaCue = async () => {
-    const list = await mediaList();
-    if (!list.length) { await modal({ title: 'Nog geen media', text: 'Voeg eerst een plaatje, filmpje of geluid toe bij Present scripts, onder Media.', buttons: [{ label: 'OK', value: 'ok', kind: 'primary' }] }); return; }
-    const r = await modal({ title: 'Welke media?', text: 'Typ de naam: ' + list.map(m => m.name).join(', '), input: { value: list[0].name }, buttons: [{ label: 'Invoegen', value: 'ok', kind: 'primary' }, CANCEL] });
-    if (r.action === 'ok' && r.value) { ta.focus(); insertCue('Media: ' + r.value); }
+  const mediaList_ = h('ul', { class: 'mk-media', style: 'padding:0;margin:8px 0 0' });
+  const mediaName = h('input', { class: 'inp', id: 'mkMediaName', type: 'text', maxlength: 60, autocomplete: 'off', placeholder: 'Naam, bijv. Intro-animatie', 'aria-label': 'Naam van het media start event', style: 'min-height:44px;flex:1 1 180px' });
+  const mediaSum = h('span', { id: 'mkMediaCount' }, '0');
+  const refreshMedia = () => {
+    const ev = mediaEvents(ta.value); mediaSum.textContent = String(ev.length);
+    mediaList_.replaceChildren(...(ev.length ? ev.map((e, i) => h('li', null, h('span', { class: 'grow' }, '▶ ', h('strong', null, e.name), h('span', { class: 'muted' }, ' · regel ' + e.line)),
+      h('button', { class: 'btn small', type: 'button', 'aria-label': 'Hernoem ' + e.name, onclick: async () => {
+        const r = await modal({ title: 'Media start hernoemen', input: { value: e.name }, buttons: [{ label: 'Hernoemen', value: 'ok', kind: 'primary' }, CANCEL] });
+        const nm = mediaClean(r.value); if (r.action !== 'ok' || !nm) return;
+        ta.value = mediaRename(ta.value, i, nm); ta.dispatchEvent(new Event('input'));
+      } }, '✎'),
+      h('button', { class: 'btn small danger', type: 'button', 'aria-label': 'Verwijder ' + e.name, onclick: () => { ta.value = mediaRemove(ta.value, i); ta.dispatchEvent(new Event('input')); } }, '✕')))
+      : [h('li', { class: 'hint' }, 'Nog geen media start events. Zet de cursor in je script, typ een naam en tik op Toevoegen.')]));
   };
+  ta.addEventListener('input', refreshMedia);
+  const addMedia = () => { const nm = mediaClean(mediaName.value) || 'Media ' + (mediaEvents(ta.value).length + 1); ta.focus(); insertCue('Media start: ' + nm); mediaName.value = ''; };
+  mediaName.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addMedia(); } });
+  const mediaPanel = h('details', { class: 'steps retakes', id: 'mkMedia' }, h('summary', null, 'Media start events (', mediaSum, ')'),
+    h('div', { class: 'msg-row', style: 'margin-top:8px' }, mediaName, h('button', { class: 'btn small primary', type: 'button', id: 'mkMediaAdd', onclick: addMedia }, '＋ Toevoegen op cursor')),
+    mediaList_, h('p', { class: 'hint' }, 'Aanwijzingen voor de editor: je hoeft er geen bestand bij te hebben. Hernoemen past de tekst in je script aan.'));
+  queueMicrotask(refreshMedia);
   const cuebar = h('div', { class: 'cuebar' }, h('span', { class: 'lbl' }, 'Cue invoegen:'),
     ['Interview start', 'Interview einde', 'Pauze', 'Media stop'].map(l => h('button', { class: 'btn small', type: 'button', onclick: () => insertCue(l) }, l)),
-    h('button', { class: 'btn small', type: 'button', id: 'cueMedia', onclick: mediaCue }, 'Media…'));
+    h('button', { class: 'btn small', type: 'button', id: 'cueMedia', onclick: () => { mediaPanel.open = true; mediaName.focus(); } }, 'Media start…'));
   const form = h('div', { class: 'stack', style: 'margin-top:14px' },
     h('div', { class: 'row2' },
       h('div', null, h('label', { class: 'field-label', for: 'mkNum' }, 'Nr.'), num),
       h('div', null, h('label', { class: 'field-label', for: 'mkTitle' }, 'Videonaam'), title)),
     h('p', { class: 'msg', id: 'mkErr', 'aria-live': 'polite' }),
     cuebar,
+    mediaPanel,
     ta,
     h('p', { class: 'stat-line', id: 'mkStats' }),
     h('div', { class: 'actions' }, h('div', { class: 'left' }, save, h('span', { class: 'msg', id: 'mkState', 'aria-live': 'polite' })), h('div', { class: 'right' }, hist, dup, exp, del)));
@@ -1125,7 +1135,7 @@ const RETAKE_RE = /^\s*\[\[\s*retake\s*\]\]\s?/i;
 function fmtClock(sec) { sec = Math.max(0, Math.round(sec)); return Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0'); }
 function cueKind(label) {
   const l = String(label).toLowerCase();
-  if (/^media:/.test(l)) return 'media';
+  if (/^media(\s+start)?\s*:/.test(l)) return 'media';
   if (/retake/.test(l)) return 'retake';
   if (/(einde|end|stop)/.test(l)) return 'end';
   if (/(start|begin)/.test(l)) return 'start';
@@ -1265,7 +1275,7 @@ function viewPresent() {
   textBox.replaceChildren(x.text.trim() ? buildScriptDom(x) : h('span', { class: 'muted' }, 'Dit script is nog leeg.'));
   textBox.addEventListener('click', async e => {
     const cue = e.target.closest('.cue');
-    if (cue && !ui.retake) { if (await cueClick(cue.textContent)) return; if (hasMixer()) { sendSignal(cue.textContent); return; } }
+    if (cue && !ui.retake) { if (hasMixer()) { sendSignal(cue.textContent); return; } }
     if (!ui.retake) return;
     const el = e.target.closest('.pline');
     if (el && !el.classList.contains('blank')) toggleRetake(Number(el.dataset.line));
@@ -1304,7 +1314,7 @@ function viewPresent() {
   box.append(recPreview());
   box.append(h('p', { id: 'pRecMsg', class: 'hint', 'aria-live': 'polite' }));
   box.append(h('details', { class: 'steps retakes' }, h('summary', null, 'Retakes (', h('span', { id: 'pRetakeCount' }, '0'), ')'), h('div', { id: 'pRetakes' })));
-  box.append(mediaBox());
+  box.append(mediaEventsBox(x));
   box.append(h('details', { class: 'steps retakes', id: 'recsBox' }, h('summary', null, 'Opnames (', h('span', { id: 'pRecCount' }, '0'), ')'), h('div', { id: 'pRecs' }),
     h('p', { class: 'hint' }, 'Opnames staan alleen op dit apparaat: ze zitten niet in de back-up en worden niet gesynchroniseerd. Tik op Bewaren en kies “Bewaar in Bestanden” om een opname te bewaren. Met “Markeer” tijdens het opnemen zie je hier waar je later moet knippen.'),
     h('button', { class: 'btn small', id: 'pubOther', onclick: pubPickFile }, 'Ander videobestand publiceren…')));
@@ -1335,7 +1345,7 @@ function viewPresent() {
       h('div', { class: 'left' }, save, msg),
       h('div', { class: 'right' }, rev, h('span', { class: 'pill-wrap pending' }, stSel))));
   }
-  queueMicrotask(() => { renderRetakes(); renderRecs(); renderMedia(); pTime(); pLabel(); recLabel(); liveSendScript(); liveState(true); });
+  queueMicrotask(() => { renderRetakes(); renderRecs(); pTime(); pLabel(); recLabel(); liveSendScript(); liveState(true); });
   return box;
 }
 
@@ -1455,6 +1465,7 @@ async function syncYouTube() {
 // De inbox staat alleen op dit apparaat (niet in back-ups en niet in de sync).
 const INBOX = { items: [], open: false, toastT: 0, tab: 'berichten', fresh: new Set(), toastKind: 'live' };
 const CHANGELOG = {
+  '2.10.0': 'Nieuw media-systeem: het oude Media-onderdeel (bestanden toevoegen en tonen) is vervangen door Media start events. Je zet ze in Make scripts in je script, geeft ze een naam, hernoemt of verwijdert ze in het paneel eronder. Je hoeft er geen bestand bij te hebben: het is gewoon een aanwijzing voor de editor. Bij Present scripts zie je ze als lijst en ze gaan als signaal naar de mixer-bediener.',
   '2.9.0': 'Nieuw bij Make scripts: Eerdere versies (herstel een oudere tekst van je script, er worden automatisch versies bewaard), Dupliceren (kopie als volgende aflevering) en Delen of exporteren als tekstbestand. Nieuw op Home: voortgang per serie met balk, aantallen en totale duur.',
   '2.8.3': 'Nieuw: snelle antwoorden in de inbox (Klaar, Even wachten, Opnieuw, Ok, Dank je) met één tik versturen. Alle updates staan nu in het tabblad Updates, ook de oudere versies onder "Alle updates".',
   '2.8': 'Verbeterd: het icoon voor op het beginscherm is hersteld en zit nu ook in de app zelf.',
@@ -1694,76 +1705,25 @@ function openPublish(job) {
     h('p', { class: 'hint' }, 'Na het uploaden wordt de YouTube-link bij dit script bewaard, zodat Insert statistics de cijfers kan ophalen.'));
   sh.hidden = false;
 }
-/*MEDIA*//* ---------- media (plaatje, filmpje of geluid) met één tik tonen ---------- */
-// Dit werkt zonder mixer: het beeld verschijnt schermvullend op dit apparaat. Media staat alleen op dit apparaat.
-const MEDIA = { url: '' };
-async function mediaList() { try { return (await idbGet('mediameta')) || []; } catch (e) { return []; } }
-async function mediaAdd(files) {
-  const list = await mediaList(); let added = 0;
-  for (const f of files) {
-    if (!/^(image|video|audio)\//.test(f.type)) continue;
-    const id = uid();
-    try { await idbSet('media:' + id, f); } catch (e) { const m = $('#pMediaMsg'); if (m) { m.textContent = 'Bewaren mislukt (opslag vol?).'; m.className = 'hint err'; } continue; }
-    list.push({ id, name: str(f.name.replace(/\.[^.]+$/, ''), 40) || 'Media', type: f.type, size: f.size }); added++;
-  }
-  if (added) await idbSet('mediameta', list);
-  renderMedia();
+/*MEDIA*//* ---------- media start events (aanwijzingen voor de editor, geen bestanden) ---------- */
+// In het script staan ze als [[Media start: naam]]. Oudere cues in de vorm [[Media: naam]] worden ook herkend.
+const MEDIA_RE = /\[\[\s*media(?:\s+start)?\s*:\s*([^\]]*?)\s*\]\]/gi;
+function mediaEvents(text) {
+  const out = [];
+  scriptLines(text).forEach((ln, i) => { for (const m of ln.matchAll(MEDIA_RE)) out.push({ name: m[1] || '(zonder naam)', line: i + 1 }); });
+  return out;
 }
-async function mediaShow(m) {
-  const blob = await idbGet('media:' + m.id); if (!blob) return;
-  mediaHide();
-  const url = MEDIA.url = URL.createObjectURL(blob);
-  const kind = m.type.split('/')[0];
-  const el = kind === 'image' ? h('img', { src: url, alt: m.name, class: 'media-el' })
-    : h(kind, { src: url, controls: true, autoplay: true, playsinline: true, class: 'media-el' + (kind === 'audio' ? ' audio' : '') });
-  const ov = $('#mediaOverlay');
-  ov.replaceChildren(el, h('button', { class: 'btn media-close', id: 'mediaClose', 'aria-label': 'Sluiten', onclick: mediaHide }, '✕ Sluiten'), h('div', { class: 'media-name' }, m.name));
-  ov.hidden = false;
-  if (el.play) el.play().catch(() => { });
+function mediaClean(n) { return String(n || '').replace(/[\[\]\n]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60); }
+function mediaRename(text, n, name) { let i = -1; return text.replace(MEDIA_RE, all => (++i === n ? '[[Media start: ' + name + ']]' : all)); }
+function mediaRemove(text, n) {
+  let i = -1;
+  return text.split('\n').map(ln => { const had = new RegExp(MEDIA_RE.source, 'i').test(ln); const out = ln.replace(MEDIA_RE, all => (++i === n ? '\u0000' : all)); return out.includes('\u0000') && !out.replace('\u0000', '').trim() && had ? null : out.replace('\u0000', ''); }).filter(l => l !== null).join('\n');
 }
-function mediaHide() {
-  const ov = $('#mediaOverlay'); if (!ov) return;
-  ov.querySelectorAll('video,audio').forEach(v => { try { v.pause(); } catch (e) { } });
-  ov.hidden = true; ov.replaceChildren();
-  if (MEDIA.url) { URL.revokeObjectURL(MEDIA.url); MEDIA.url = ''; }
-}
-async function mediaByName(name) {
-  const n = String(name).trim().toLowerCase(), list = await mediaList();
-  return list.find(m => m.name.toLowerCase() === n) || list.find(m => m.name.toLowerCase().includes(n));
-}
-// Een cue in het script: [[Media: naam]] toont dat bestand, [[Media stop]] sluit het weer.
-async function cueClick(label) {
-  const mm = /^media:\s*(.+)$/i.exec(label.trim());
-  if (mm) { const m = await mediaByName(mm[1]); if (m) mediaShow(m); else setPMsg('Media “' + mm[1] + '” staat niet in je lijst.'); return true; }
-  if (/media\s*(stop|einde|end)/i.test(label)) { mediaHide(); return true; }
-  return false;
-}
-async function mediaDelete(m) {
-  const c = await modal({ title: 'Media verwijderen?', text: '“' + m.name + '” wordt van dit apparaat gehaald.', buttons: [{ label: 'Verwijderen', value: 'yes', kind: 'danger' }, CANCEL] });
-  if (c.action !== 'yes') return;
-  try {
-    const db = await idb();
-    await new Promise((res, rej) => { const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').delete('media:' + m.id); tx.oncomplete = res; tx.onerror = () => rej(tx.error); });
-    await idbSet('mediameta', (await mediaList()).filter(r => r.id !== m.id));
-  } catch (e) { /* lijst ververst hieronder */ }
-  renderMedia();
-}
-async function renderMedia() {
-  const wrap = $('#pMedia'); if (!wrap) return;
-  const list = await mediaList(); const c = $('#pMediaCount'); if (c) c.textContent = list.length;
-  if (!$('#pMedia')) return;
-  wrap.replaceChildren(...(list.length ? list.map(m => h('span', { class: 'media-chip' },
-    h('button', { class: 'btn small', onclick: () => mediaShow(m) }, (m.type.startsWith('image') ? '🖼 ' : m.type.startsWith('video') ? '🎬 ' : '🔊 ') + m.name),
-    h('button', { class: 'btn small danger', 'aria-label': m.name + ' verwijderen', onclick: () => mediaDelete(m) }, '✕')))
-    : [h('p', { class: 'hint' }, 'Nog geen media. Voeg een plaatje, filmpje of geluid toe.')]));
-}
-function mediaBox() {
-  const inp = h('input', { type: 'file', accept: 'image/*,video/*,audio/*', multiple: true, hidden: true, id: 'pMediaFile' });
-  inp.addEventListener('change', () => { const f = [...inp.files]; inp.value = ''; mediaAdd(f); });
-  return h('details', { class: 'steps retakes', id: 'mediaBox' }, h('summary', null, 'Media (', h('span', { id: 'pMediaCount' }, '0'), ')'),
-    h('div', { id: 'pMedia' }), h('p', { id: 'pMediaMsg', class: 'hint' }),
-    h('div', { class: 'btn-row' }, h('button', { class: 'btn small', id: 'pMediaAdd', onclick: () => inp.click() }, '＋ Toevoegen'), inp),
-    h('p', { class: 'hint' }, 'Tik op een naam om het beeld schermvullend te tonen. In Make scripts kun je met de knop “Media…” een cue in je script zetten; bij Present scripts tik je op die cue om het beeld te tonen. Media staat alleen op dit apparaat, niet in back-ups of sync.'));
+function mediaEventsBox(x) {
+  const ev = mediaEvents(x.text);
+  return h('details', { class: 'steps retakes', id: 'mediaBox' }, h('summary', null, 'Media start events (', h('span', { id: 'pMediaCount' }, String(ev.length)), ')'),
+    ev.length ? h('ol', { class: 'hint', style: 'padding-left:20px' }, ev.map(e => h('li', null, e.name + ' · regel ' + e.line))) : h('p', { class: 'hint' }, 'Nog geen media start events in dit script. Zet ze in Make scripts in je tekst.'),
+    h('p', { class: 'hint' }, 'Dit zijn aanwijzingen voor de editor. Tik in het script op zo’n label om een signaal naar de mixer-bediener te sturen.'));
 }
 /*REC*//* ---------- opnames tijdens het presenteren ---------- */
 // Opnames staan alleen op dit apparaat (IndexedDB), niet in back-ups en niet in de sync: ze zijn te groot. Bewaar ze via "Bewaren".
